@@ -1,0 +1,168 @@
+#!/usr/bin/env python3
+"""
+One-time platform setup for Nizam (run from the project root):
+
+    python scripts/setup_platforms.py
+
+1. Generates the android/ and windows/ folders with `flutter create` (if missing).
+2. Copies the home-screen widgets (android_overlay/) into android/.
+3. Patches AndroidManifest.xml (permissions, widget receivers, notification
+   receivers, widget-launch intent filter, speech recognizer query, app label).
+4. Patches android/app/build.gradle(.kts): minSdk 24 + core library desugaring
+   (required by flutter_local_notifications).
+5. Sets the Windows window title to "Nizam".
+6. Runs `flutter pub get`.
+Safe to run several times (every patch checks whether it was already applied).
+"""
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ANDROID = os.path.join(ROOT, "android")
+WINDOWS = os.path.join(ROOT, "windows")
+SHELL = os.name == "nt"
+
+
+def run(cmd):
+    print("›", cmd)
+    r = subprocess.run(cmd, shell=True, cwd=ROOT)
+    if r.returncode != 0:
+        sys.exit(f"Command failed: {cmd}")
+
+
+def read(p):
+    with open(p, encoding="utf-8") as f:
+        return f.read()
+
+
+def write(p, s):
+    with open(p, "w", encoding="utf-8", newline="\n") as f:
+        f.write(s)
+
+
+# 1 ─ platform folders
+missing = [p for p, d in (("android", ANDROID), ("windows", WINDOWS)) if not os.path.isdir(d)]
+if missing:
+    run(f"flutter create --org com.seif --project-name nizam --platforms {','.join(missing)} .")
+
+# 2 ─ widget sources
+src = os.path.join(ROOT, "android_overlay")
+for base, _, files in os.walk(src):
+    rel = os.path.relpath(base, src)
+    dst_dir = os.path.join(ANDROID, rel)
+    os.makedirs(dst_dir, exist_ok=True)
+    for f in files:
+        shutil.copy2(os.path.join(base, f), os.path.join(dst_dir, f))
+print("✓ widgets copied")
+
+# 3 ─ manifest
+manifest_path = os.path.join(ANDROID, "app", "src", "main", "AndroidManifest.xml")
+m = read(manifest_path)
+
+perms = [
+    "android.permission.INTERNET",
+    "android.permission.POST_NOTIFICATIONS",
+    "android.permission.SCHEDULE_EXACT_ALARM",
+    "android.permission.RECEIVE_BOOT_COMPLETED",
+    "android.permission.VIBRATE",
+    "android.permission.RECORD_AUDIO",
+    "android.permission.WAKE_LOCK",
+]
+for p in perms:
+    if p not in m:
+        m = m.replace("<application", f'<uses-permission android:name="{p}" />\n    <application', 1)
+
+if "android.speech.RecognitionService" not in m:
+    m = m.replace(
+        "<application",
+        '<queries>\n        <intent><action android:name="android.speech.RecognitionService" /></intent>\n    </queries>\n    <application',
+        1,
+    )
+
+m = re.sub(r'android:label="[^"]*"', 'android:label="Nizam"', m, count=1)
+
+launch = "es.antonborri.home_widget.action.LAUNCH"
+if launch not in m:
+    # add an intent-filter inside MainActivity
+    m = re.sub(
+        r'(<activity[^>]*android:name="\.MainActivity"[^>]*>)',
+        r'\1\n            <intent-filter>\n                <action android:name="' + launch + r'" />\n            </intent-filter>',
+        m,
+        count=1,
+        flags=re.S,
+    )
+
+widgets = [
+    ("TodayTasksWidget", "widget_today_tasks_info"),
+    ("NextPrayerWidget", "widget_next_prayer_info"),
+    ("PrayerDayWidget", "widget_prayer_day_info"),
+    ("DayRingWidget", "widget_day_ring_info"),
+    ("BudgetWidget", "widget_budget_info"),
+]
+receivers = ""
+for cls, res in widgets:
+    if f".widgets.{cls}" not in m:
+        receivers += f"""
+        <receiver android:name=".widgets.{cls}" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/{res}" />
+        </receiver>"""
+if "ScheduledNotificationReceiver" not in m:
+    receivers += """
+        <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ActionBroadcastReceiver" />
+        <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
+        <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
+            </intent-filter>
+        </receiver>"""
+if receivers:
+    m = m.replace("</application>", receivers + "\n    </application>", 1)
+write(manifest_path, m)
+print("✓ AndroidManifest.xml patched")
+
+# 4 ─ gradle
+kts = os.path.join(ANDROID, "app", "build.gradle.kts")
+groovy = os.path.join(ANDROID, "app", "build.gradle")
+if os.path.exists(kts):
+    g = read(kts)
+    g = re.sub(r"minSdk\s*=\s*[^\n]+", "minSdk = 24", g)
+    if "isCoreLibraryDesugaringEnabled" not in g:
+        g = re.sub(r"compileOptions\s*\{", "compileOptions {\n        isCoreLibraryDesugaringEnabled = true", g, count=1)
+    if "desugar_jdk_libs" not in g:
+        if re.search(r"\ndependencies\s*\{", g):
+            g = re.sub(r"\ndependencies\s*\{", '\ndependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")', g, count=1)
+        else:
+            g += '\ndependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")\n}\n'
+    write(kts, g)
+elif os.path.exists(groovy):
+    g = read(groovy)
+    g = re.sub(r"minSdk(Version)?\s*=?\s*[^\n]+", "minSdkVersion 24", g)
+    if "coreLibraryDesugaringEnabled" not in g:
+        g = re.sub(r"compileOptions\s*\{", "compileOptions {\n        coreLibraryDesugaringEnabled true", g, count=1)
+    if "desugar_jdk_libs" not in g:
+        if re.search(r"\ndependencies\s*\{", g):
+            g = re.sub(r"\ndependencies\s*\{", "\ndependencies {\n    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'", g, count=1)
+        else:
+            g += "\ndependencies {\n    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'\n}\n"
+    write(groovy, g)
+print("✓ gradle patched (minSdk 24, desugaring)")
+
+# 5 ─ windows title
+main_cpp = os.path.join(WINDOWS, "runner", "main.cpp")
+if os.path.exists(main_cpp):
+    c = read(main_cpp)
+    c = c.replace('L"nizam"', 'L"Nizam"')
+    c = c.replace("Win32Window::Size size(1280, 720);", "Win32Window::Size size(1440, 900);")
+    write(main_cpp, c)
+    print("✓ Windows window title")
+
+# 6 ─ packages
+run("flutter pub get")
+print("\nDone. Next: `flutter run -d windows` or plug your phone and `flutter run -d <device>`.")

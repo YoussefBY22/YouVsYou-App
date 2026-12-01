@@ -1,4 +1,10 @@
 import '../../ui/kit/kit.dart';
+import 'overview_desktop.dart';
+import 'overview_mobile.dart';
+
+export 'overview_desktop.dart';
+export 'overview_mobile.dart';
+export 'overview_logic.dart' show lifeScore;
 
 /// Entry point of the Overview section. Mobile and desktop designs live in separate widgets.
 class OverviewPage extends StatelessWidget {
@@ -8,16 +14,4 @@ class OverviewPage extends StatelessWidget {
         mobile: (_) => const OverviewMobileView(),
         desktop: (_) => const OverviewDesktopView(),
       );
-}
-
-class OverviewMobileView extends StatelessWidget {
-  const OverviewMobileView({super.key});
-  @override
-  Widget build(BuildContext context) => MobileScroll(children: [PageTitle(title: t('nav.overview'))]);
-}
-
-class OverviewDesktopView extends StatelessWidget {
-  const OverviewDesktopView({super.key});
-  @override
-  Widget build(BuildContext context) => DesktopScroll(children: [PageTitle(title: t('nav.overview'))]);
 }
