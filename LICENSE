@@ -1,0 +1,114 @@
+You vs You — Licence de consultation / View-only License
+
+Copyright (c) 2026 YoussefBY22. Tous droits réservés. / All rights reserved.
+
+
+FRANÇAIS
+========
+
+1. Objet. Ce dépôt contient le code source et les ressources de l'application
+   « You vs You » (le « Logiciel »). Il est publié pour être consulté et
+   montré, pendant que le Logiciel est en cours de développement. Il n'est
+   PAS publié sous une licence open source.
+
+2. Ce qui est autorisé. Vous pouvez, sans autorisation préalable :
+   a. lire le code et la documentation ;
+   b. exécuter le Logiciel sur votre propre appareil, uniquement pour
+      l'évaluer, de façon privée et non commerciale ;
+   c. faire ce que les conditions d'utilisation de GitHub permettent à tout
+      utilisateur de la plateforme (consulter le dépôt et le dupliquer dans
+      GitHub) ;
+   d. citer de courts extraits ou partager des captures d'écran avec un lien
+      vers ce dépôt et la mention de l'auteur.
+
+3. Ce qui est interdit, sans autorisation écrite préalable de l'auteur :
+   a. toute utilisation commerciale, directe ou indirecte : vente, location,
+      hébergement payant, intégration dans un produit ou un service payant,
+      publicité, prestation de service, etc. ;
+   b. toute modification, adaptation, traduction ou création d'œuvre dérivée,
+      en tout ou en partie ;
+   c. toute copie ou redistribution du Logiciel, en tout ou en partie, sous
+      forme de source ou de binaire (y compris des paquets, des
+      applications publiées dans une boutique ou des dépôts de copie) ;
+   d. toute sous-licence, cession ou mise à disposition de tiers ;
+   e. la suppression ou la modification de cette licence, de la mention de
+      droit d'auteur et du nom de l'auteur ;
+   f. l'utilisation du nom « You vs You » ou du logo pour désigner un autre
+      produit.
+
+4. Droits réservés. L'auteur conserve tous les droits sur le Logiciel, son
+   code, ses textes, ses images, son nom et son logo. Rien dans cette licence
+   ne transfère un droit de propriété. Les droits qui ne sont pas
+   expressément accordés ci-dessus sont réservés.
+
+5. Évolution. À la sortie de la version finale, l'auteur décidera librement
+   si le Logiciel peut être utilisé par d'autres et à quelles conditions. Ce
+   choix pourra se traduire par une nouvelle licence pour la version finale,
+   sans effet rétroactif sur les interdictions ci-dessus pour les versions
+   publiées avant.
+
+6. Aucune garantie. Le Logiciel est fourni « tel quel », sans garantie
+   d'aucune sorte, expresse ou implicite, notamment de qualité marchande,
+   d'adéquation à un usage particulier ou d'absence de contrefaçon. L'auteur
+   n'est responsable d'aucun dommage résultant de l'utilisation du Logiciel.
+
+7. Dépendances tierces. Le Logiciel utilise des bibliothèques et des polices
+   tierces (par exemple Flutter, les paquets listés dans pubspec.yaml, les
+   polices Outfit et JetBrains Mono). Elles restent soumises à leurs propres
+   licences, que cette licence ne modifie pas.
+
+8. Toute violation met fin automatiquement aux autorisations du paragraphe 2.
+
+
+ENGLISH
+=======
+
+1. Purpose. This repository contains the source code and assets of the
+   "You vs You" application (the "Software"). It is published for viewing and
+   showcasing while the Software is under development. It is NOT released
+   under an open-source license.
+
+2. Permitted. You may, without prior permission:
+   a. read the code and documentation;
+   b. run the Software on your own device, solely to evaluate it, privately
+      and non-commercially;
+   c. do what the GitHub Terms of Service allow any user of the platform to
+      do (view the repository and fork it within GitHub);
+   d. quote short excerpts or share screenshots with a link to this
+      repository and credit to the author.
+
+3. Prohibited, without the author's prior written permission:
+   a. any commercial use, direct or indirect: selling, renting, paid
+      hosting, inclusion in a paid product or service, advertising,
+      consulting or service work, etc.;
+   b. any modification, adaptation, translation or derivative work, in whole
+      or in part;
+   c. any copying or redistribution of the Software, in whole or in part, in
+      source or binary form (including packages, app-store releases and
+      mirror repositories);
+   d. any sublicensing, assignment or making available to third parties;
+   e. removing or altering this license, the copyright notice or the
+      author's name;
+   f. using the name "You vs You" or its logo for any other product.
+
+4. Reserved rights. The author retains all rights in the Software, its code,
+   texts, images, name and logo. Nothing in this license transfers ownership.
+   All rights not expressly granted above are reserved.
+
+5. Future versions. When the final version is released, the author will
+   decide freely whether the Software may be used by others and under what
+   terms. This may take the form of a new license for the final version,
+   without retroactive effect on the prohibitions above for versions
+   published before.
+
+6. No warranty. The Software is provided "as is", without warranty of any
+   kind, express or implied, including merchantability, fitness for a
+   particular purpose and non-infringement. The author is not liable for any
+   damages arising from the use of the Software.
+
+7. Third-party components. The Software uses third-party libraries and fonts
+   (for example Flutter, the packages listed in pubspec.yaml, the Outfit and
+   JetBrains Mono fonts). They remain subject to their own licenses, which
+   this license does not change.
+
+8. Any breach automatically terminates the permissions in section 2.
