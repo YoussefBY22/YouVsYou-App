@@ -45,6 +45,42 @@ class PrayerKpis extends StatelessWidget {
   }
 }
 
+/// "At the mosque" share + where the last 30 days of prayers happened.
+class PrayerPlacesCard extends StatelessWidget {
+  final PrayerStats stats;
+  const PrayerPlacesCard({super.key, required this.stats});
+  @override
+  Widget build(BuildContext context) {
+    final c = NzColors.of(context);
+    return Panel(
+      title: t('prayer.atMosque'),
+      subtitle: t('prayer.last30'),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          AnimatedNumber(value: stats.mosquePct * 100, format: (v) => '${v.round()}%', style: NzText.number(40).copyWith(color: c.text)),
+          const SizedBox(width: 8),
+          Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(t('prayer.ofPrayed'), style: NzText.small.copyWith(color: c.textMuted))),
+        ]),
+        const SizedBox(height: Nz.s3),
+        PillBar(segments: [
+          PillSeg(stats.mosqueN.toDouble(), PillTone.done, label: '${stats.mosqueN}'),
+          PillSeg(stats.homeN.toDouble(), PillTone.moving, label: '${stats.homeN}'),
+          PillSeg(stats.otherN.toDouble(), PillTone.waiting, label: '${stats.otherN}'),
+        ]),
+        const SizedBox(height: Nz.s3),
+        Wrap(spacing: 14, runSpacing: 6, children: [
+          for (final e in [(t('prayer.place.mosque'), c.pillDone), (t('prayer.place.home'), c.bronze), (t('prayer.place.otherAll'), c.pillIdle)])
+            Row(mainAxisSize: MainAxisSize.min, children: [
+              Container(width: 8, height: 8, decoration: BoxDecoration(color: e.$2, shape: BoxShape.circle)),
+              const SizedBox(width: 5),
+              Text(e.$1, style: NzText.tiny.copyWith(color: c.textMuted)),
+            ]),
+        ]),
+      ]),
+    );
+  }
+}
+
 /// Consistency per prayer — shows which one slips most.
 class PerPrayerBars extends StatelessWidget {
   final PrayerStats stats;
@@ -155,6 +191,8 @@ class _PrayerMonthGridState extends State<PrayerMonthGrid> {
                     final future = date.isAfter(t0);
                     final m = app.prayerDay(date).mark(s);
                     final filled = m != PrayerMark.none;
+                    final pd = app.prayerDay(date);
+                    final mosque = filled && (pd.place(s) == 'mosque' || m == PrayerMark.jamaah);
                     return AnimatedContainer(
                       duration: Nz.med,
                       width: dot,
@@ -162,7 +200,7 @@ class _PrayerMonthGridState extends State<PrayerMonthGrid> {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: filled ? markColor(c, m) : (future ? Colors.transparent : c.pillIdle),
-                        border: filled ? null : Border.all(color: future ? c.border : c.pillIdle),
+                        border: mosque ? Border.all(color: c.text, width: 1.5) : (filled ? null : Border.all(color: future ? c.border : c.pillIdle)),
                       ),
                     );
                   }),
@@ -177,6 +215,11 @@ class _PrayerMonthGridState extends State<PrayerMonthGrid> {
               const SizedBox(width: 5),
               Text(markLabel(m), style: NzText.tiny.copyWith(color: c.textMuted)),
             ]),
+          Row(mainAxisSize: MainAxisSize.min, children: [
+            Container(width: 10, height: 10, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: c.text, width: 1.5))),
+            const SizedBox(width: 5),
+            Text(t('prayer.place.mosque'), style: NzText.tiny.copyWith(color: c.textMuted)),
+          ]),
         ]),
       ]),
     );

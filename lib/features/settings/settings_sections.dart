@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import '../../data/models/settings.dart';
 import '../../data/sync/sync_engine.dart';
 import '../../logic/prayer_times.dart';
+import '../prayer/place_chips.dart';
 import '../../ui/kit/kit.dart';
 import 'emailjs.dart';
 import 'settings_widgets.dart';
@@ -273,6 +274,25 @@ class PrayerSection extends StatelessWidget {
             onPlus: s.prayerOffsets[i] < 5 ? () => _set(app, i, s.prayerOffsets[i] + 1) : null,
           ),
         ),
+      Divider(height: 24, color: c.border),
+      SectionLabel(t('settings.prayerPlaces')),
+      Padding(
+        padding: const EdgeInsets.only(bottom: 4),
+        child: Text(t('settings.prayerPlacesHint'), style: NzText.small.copyWith(color: c.textMuted)),
+      ),
+      for (final p in s.prayerPlaces)
+        SettingRow(
+          title: p,
+          trailing: NzIconButton(
+            icon: Icons.delete_outline_rounded,
+            size: 32,
+            onTap: () => app.updateSettings((x) => x.prayerPlaces = x.prayerPlaces.where((e) => e != p).toList()),
+          ),
+        ),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: NzButton(label: t('prayer.place.add'), kind: BtnKind.ghost, small: true, icon: Icons.add_rounded, onTap: () => addPrayerPlace(context)),
+      ),
       Divider(height: 24, color: c.border),
       SwitchRow(title: t('settings.prayerNotify'), subtitle: t('settings.prayerNotifySub'), value: s.prayerNotify, onChanged: (v) => app.updateSettings((x) => x.prayerNotify = v)),
       FieldRow(

@@ -33,6 +33,8 @@ class PrayerMobileView extends StatelessWidget {
       const SizedBox(height: Nz.s4),
       FadeIn(index: 2, child: PrayerKpis(stats: st)),
       const SizedBox(height: Nz.s4),
+      PrayerPlacesCard(stats: st),
+      const SizedBox(height: Nz.s4),
       PerPrayerBars(stats: st),
       const SizedBox(height: Nz.s4),
       PrayerWeekChart(stats: st),
@@ -69,6 +71,8 @@ class PrayerDesktopView extends StatelessWidget {
           flex: 5,
           child: Column(children: [
             FadeIn(index: 1, child: PrayerKpis(stats: st)),
+            const SizedBox(height: Nz.s4),
+            PrayerPlacesCard(stats: st),
             const SizedBox(height: Nz.s4),
             PerPrayerBars(stats: st),
             const SizedBox(height: Nz.s4),

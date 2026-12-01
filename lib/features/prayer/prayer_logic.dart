@@ -43,7 +43,10 @@ class PrayerStats {
   final Map<Salah, double> perPrayer; // share of days prayed (any valid mark)
   final List<double> weekOnTime; // last 7 days, oldest first
   final List<String> weekLabels;
-  const PrayerStats(this.onTimePct, this.jamaahPct, this.streak, this.perPrayer, this.weekOnTime, this.weekLabels);
+  final double mosquePct; // share of prayed prayers done at the mosque
+  final int mosqueN, homeN, otherN; // prayed prayers by place (other = work, custom, unknown)
+  const PrayerStats(this.onTimePct, this.jamaahPct, this.streak, this.perPrayer, this.weekOnTime, this.weekLabels,
+      {this.mosquePct = 0, this.mosqueN = 0, this.homeN = 0, this.otherN = 0});
 
   Salah? get mostMissed {
     Salah? worst;
@@ -62,7 +65,7 @@ class PrayerStats {
     final todayTimes = app.prayerCalc.compute(now);
     final possible = {for (final s in Salah.values) s: 0};
     final prayed = {for (final s in Salah.values) s: 0};
-    var onTime = 0, jamaah = 0, total = 0;
+    var onTime = 0, jamaah = 0, total = 0, mosqueN = 0, homeN = 0, otherN = 0;
     final t0 = today();
     for (var i = 0; i < days; i++) {
       final d = addDays(t0, -i);
@@ -71,7 +74,17 @@ class PrayerStats {
         if (i == 0 && todayTimes[slotOf(s)].isAfter(now)) continue;
         possible[s] = possible[s]! + 1;
         total++;
-        if (pd.prayed(s)) prayed[s] = prayed[s]! + 1;
+        if (pd.prayed(s)) {
+          prayed[s] = prayed[s]! + 1;
+          final pl = pd.place(s);
+          if (pl == 'mosque' || pd.mark(s) == PrayerMark.jamaah) {
+            mosqueN++;
+          } else if (pl == 'home') {
+            homeN++;
+          } else {
+            otherN++;
+          }
+        }
         final m = pd.mark(s);
         if (m == PrayerMark.onTime || m == PrayerMark.jamaah) onTime++;
         if (m == PrayerMark.jamaah) jamaah++;
@@ -94,6 +107,10 @@ class PrayerStats {
       {for (final s in Salah.values) s: possible[s]! == 0 ? 1.0 : prayed[s]! / possible[s]!},
       [for (var i = 6; i >= 0; i--) app.prayerDay(addDays(t0, -i)).onTimeCount.toDouble()],
       [for (var i = 6; i >= 0; i--) weekdayName(addDays(t0, -i).weekday, lang, short: true)],
+      mosquePct: (mosqueN + homeN + otherN) == 0 ? 0 : mosqueN / (mosqueN + homeN + otherN),
+      mosqueN: mosqueN,
+      homeN: homeN,
+      otherN: otherN,
     );
   }
 }

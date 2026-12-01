@@ -156,6 +156,8 @@ const settingsStrings = <String, Map<String, String>>{
     'settings.howPrayerBody': 'Computed offline (Fajr and Isha at 18°, Asr shadow factor 1, Tunisia time UTC+1). Use the fine adjustment to match your local timetable.',
     'settings.credits': 'Credits',
     'settings.creditsBody': 'Fonts: Outfit and JetBrains Mono, licensed under the SIL Open Font License 1.1.',
+    'settings.prayerPlaces': 'Prayer places',
+    'settings.prayerPlacesHint': 'Custom places shown next to Mosque, Home, Work and Other.',
   },
   'fr': {
     'settings.subtitle': 'Tout sur {name}, l’application et tes données',
@@ -301,5 +303,7 @@ const settingsStrings = <String, Map<String, String>>{
     'settings.howPrayerBody': 'Calculés hors ligne (Fajr et Isha à 18°, Asr facteur d’ombre 1, heure de Tunisie UTC+1). Utilise l’ajustement fin pour coller à ton calendrier local.',
     'settings.credits': 'Crédits',
     'settings.creditsBody': 'Polices : Outfit et JetBrains Mono, sous licence SIL Open Font License 1.1.',
+    'settings.prayerPlaces': 'Lieux de prière',
+    'settings.prayerPlacesHint': 'Lieux perso affichés à côté de Mosquée, Maison, Travail et Autre.',
   },
 };

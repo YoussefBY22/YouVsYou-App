@@ -2,6 +2,7 @@ import 'dart:async';
 
 import '../../logic/prayer_times.dart';
 import '../../ui/kit/kit.dart';
+import 'place_chips.dart';
 import 'prayer_logic.dart';
 
 /// Round mark toggle (on time / jamaah / late / missed / qada).
@@ -231,17 +232,24 @@ class _PrayerRow extends StatelessWidget {
           ),
           Text(hm(time), style: NzText.number(22).copyWith(color: started ? c.text : c.textMuted)),
         ]);
+        final chips = Align(alignment: Alignment.centerLeft, child: PlaceChips(day: day, salah: salah, enabled: started));
         if (wide) {
-          return Row(children: [
-            Expanded(child: head),
-            const SizedBox(width: 20),
-            MarkRow(day: day, salah: salah, enabled: started),
+          return Column(children: [
+            Row(children: [
+              Expanded(child: head),
+              const SizedBox(width: 20),
+              MarkRow(day: day, salah: salah, enabled: started),
+            ]),
+            const SizedBox(height: 10),
+            chips,
           ]);
         }
         return Column(children: [
           head,
           const SizedBox(height: 12),
           MarkRow(day: day, salah: salah, enabled: started, labels: true, size: 42),
+          const SizedBox(height: 10),
+          chips,
         ]);
       }),
     );
@@ -262,9 +270,13 @@ Future<void> showDayMarks(BuildContext context, DateTime day) {
         for (final s in Salah.values)
           Padding(
             padding: const EdgeInsets.only(bottom: 14),
-            child: Row(children: [
-              SizedBox(width: 72, child: Text(salahLabel(s, day), style: NzText.bodyStrong.copyWith(color: c.text))),
-              Expanded(child: MarkRow(day: day, salah: s, enabled: !times[slotOf(s)].isAfter(now), size: 34, labels: false)),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                SizedBox(width: 72, child: Text(salahLabel(s, day), style: NzText.bodyStrong.copyWith(color: c.text))),
+                Expanded(child: MarkRow(day: day, salah: s, enabled: !times[slotOf(s)].isAfter(now), size: 34, labels: false)),
+              ]),
+              const SizedBox(height: 8),
+              PlaceChips(day: day, salah: s, enabled: !times[slotOf(s)].isAfter(now)),
             ]),
           ),
       ]);
