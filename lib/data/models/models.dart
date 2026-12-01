@@ -636,6 +636,8 @@ class WorkoutSession {
   List<int> rests; // each rest duration in seconds
   int feel; // 1..5 (0 = not rated)
   String note;
+  DateTime? restStartedAt; // non-null while a rest stopwatch is running (survives app restarts)
+  int restTargetSec; // optional rest countdown target (0 = none)
 
   WorkoutSession({
     required this.id,
@@ -647,6 +649,8 @@ class WorkoutSession {
     List<int>? rests,
     this.feel = 0,
     this.note = '',
+    this.restStartedAt,
+    this.restTargetSec = 0,
   }) : rests = rests ?? [];
 
   Duration get duration => (end ?? DateTime.now()).difference(start);
@@ -663,6 +667,8 @@ class WorkoutSession {
         rests: jIntList(j['rests']),
         feel: jInt(j['feel']),
         note: jStr(j['note']),
+        restStartedAt: jDate(j['restStartedAt']),
+        restTargetSec: jInt(j['restTargetSec']),
       );
 
   Map<String, dynamic> toJson() => {
@@ -675,6 +681,8 @@ class WorkoutSession {
         'rests': rests,
         'feel': feel,
         'note': note,
+        'restStartedAt': jDateOut(restStartedAt),
+        'restTargetSec': restTargetSec,
       };
 }
 
