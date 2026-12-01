@@ -743,16 +743,10 @@ class AboutSection extends StatelessWidget {
         );
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Row(children: [
-        Container(
-          width: 56,
-          height: 56,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(gradient: c.accentGradient, borderRadius: BorderRadius.circular(Nz.r3)),
-          child: Text('N', style: NzText.number(28, w: FontWeight.w700).copyWith(color: const Color(0xFF1A1206))),
-        ),
+        const BrandMark(size: 56),
         const SizedBox(width: 14),
         Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Nizam', style: NzText.h1.copyWith(color: c.text)),
+          Text(t('app.name'), style: NzText.h1.copyWith(color: c.text)),
           Text(t('settings.version', {'v': '1.0.0'}), style: NzText.small.copyWith(color: c.textMuted)),
         ]),
       ]),

@@ -58,7 +58,7 @@ String buildIcs({
   required List<Task> tasks,
   required DateTime now,
   int days = 90,
-  String calName = 'Nizam',
+  String calName = 'You vs You',
 }) {
   final horizon = now.add(Duration(days: days));
   final stamp = _utc(now);

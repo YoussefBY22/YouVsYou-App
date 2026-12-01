@@ -71,15 +71,7 @@ class _LockScreenState extends State<LockScreen> with SingleTickerProviderStateM
               child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  FadeIn(
-                    child: Container(
-                      width: 64,
-                      height: 64,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(gradient: c.accentGradient, borderRadius: BorderRadius.circular(20)),
-                      child: Text('N', style: NzText.display.copyWith(color: Colors.black)),
-                    ),
-                  ),
+                  const FadeIn(child: BrandMark(size: 64)),
                   const SizedBox(height: 20),
                   FadeIn(index: 1, child: Text('$greet, ${app.settings.name}', style: NzText.h2.copyWith(color: c.text))),
                   const SizedBox(height: 4),

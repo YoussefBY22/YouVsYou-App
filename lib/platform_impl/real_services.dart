@@ -99,7 +99,7 @@ class RealPlatformServices extends PlatformServices {
         settings: const InitializationSettings(
           android: AndroidInitializationSettings('@mipmap/ic_launcher'),
           windows: WindowsInitializationSettings(
-            appName: 'Nizam',
+            appName: 'You vs You',
             appUserModelId: 'Nizam.LifeOS.App',
             guid: '6b2f2b0e-8a0c-4f5e-9d61-2f0c1a7d9b21',
           ),

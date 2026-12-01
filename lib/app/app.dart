@@ -34,7 +34,7 @@ class NizamApp extends StatelessWidget {
           _ => ThemeMode.dark,
         };
         return MaterialApp(
-          title: 'Nizam',
+          title: 'You vs You',
           debugShowCheckedModeBanner: false,
           themeMode: mode,
           theme: buildTheme(NzColors.light),

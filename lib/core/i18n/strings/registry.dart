@@ -7,6 +7,7 @@ import 'goals_strings.dart';
 import 'calendar_strings.dart';
 import 'training_strings.dart';
 import 'prayer_strings.dart';
+import 'rival_strings.dart';
 import 'budget_strings.dart';
 import 'sleep_strings.dart';
 import 'settings_strings.dart';
@@ -22,6 +23,7 @@ const allStringTables = <Map<String, Map<String, String>>>[
   calendarStrings,
   trainingStrings,
   prayerStrings,
+  rivalStrings,
   budgetStrings,
   sleepStrings,
   settingsStrings,

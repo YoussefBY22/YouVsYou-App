@@ -44,6 +44,11 @@ class AppSettings {
   // Gamification
   bool showXp;
 
+  // You vs You
+  String idealWake; // HH:mm the ideal self wakes up
+  List<String> prayerPlaces; // custom place labels added by the user
+  String idealFocus; // what the ideal self's deep-work serves: e.g. 'career', 'business'
+
   AppSettings({
     this.theme = 'dark',
     this.lang = 'en',
@@ -75,8 +80,12 @@ class AppSettings {
     this.sleepGoal = '23:30',
     this.sleepTargetMin = 450,
     this.showXp = true,
+    this.idealWake = '05:00',
+    List<String>? prayerPlaces,
+    this.idealFocus = 'business',
   })  : workDays = workDays ?? [1, 2, 3, 4, 5],
-        prayerOffsets = prayerOffsets ?? [0, 0, 0, 0, 0, 0];
+        prayerOffsets = prayerOffsets ?? [0, 0, 0, 0, 0, 0],
+        prayerPlaces = prayerPlaces ?? [];
 
   factory AppSettings.fromJson(Map<String, dynamic> j) => AppSettings(
         theme: jStr(j['theme'], 'dark'),
@@ -109,6 +118,9 @@ class AppSettings {
         sleepGoal: jStr(j['sleepGoal'], '23:30'),
         sleepTargetMin: jInt(j['sleepTargetMin'], 450),
         showXp: jBool(j['showXp'], true),
+        idealWake: jStr(j['idealWake'], '05:00'),
+        prayerPlaces: j['prayerPlaces'] == null ? null : jStrList(j['prayerPlaces']),
+        idealFocus: jStr(j['idealFocus'], 'business'),
       );
 
   Map<String, dynamic> toJson() => {
@@ -143,6 +155,9 @@ class AppSettings {
         'sleepGoal': sleepGoal,
         'sleepTargetMin': sleepTargetMin,
         'showXp': showXp,
+        'idealWake': idealWake,
+        'prayerPlaces': prayerPlaces,
+        'idealFocus': idealFocus,
       };
 }
 

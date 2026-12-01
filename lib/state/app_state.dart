@@ -40,6 +40,8 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   late final Repo<PrayerDay> prayers;
   late final Repo<SleepLog> sleep;
   late final Repo<CalEvent> events;
+  late final Repo<DayLog> daylogs;
+  late final Repo<IdealStandard> ideal;
 
   AppSettings settings = AppSettings();
   LocalSecrets secrets = LocalSecrets();
@@ -71,6 +73,8 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     prayers = Repo(store, Col.prayers, fromJson: PrayerDay.fromJson, toJson: (e) => e.toJson(), idOf: (e) => e.id);
     sleep = Repo(store, Col.sleep, fromJson: SleepLog.fromJson, toJson: (e) => e.toJson(), idOf: (e) => e.id);
     events = Repo(store, Col.events, fromJson: CalEvent.fromJson, toJson: (e) => e.toJson(), idOf: (e) => e.id);
+    daylogs = Repo(store, Col.daylogs, fromJson: DayLog.fromJson, toJson: (e) => e.toJson(), idOf: (e) => e.id);
+    ideal = Repo(store, Col.ideal, fromJson: IdealStandard.fromJson, toJson: (e) => e.toJson(), idOf: (e) => e.id);
   }
 
   // ───────────────────────── lifecycle ─────────────────────────
@@ -235,6 +239,29 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     if (before == PrayerMark.missed && m != PrayerMark.missed && settings.qadaBalance > 0) settings.qadaBalance--;
     saveSettings();
     prayers.save(p);
+  }
+
+  /// One-tap "where did I pray" (mosque/home/work/other/custom). Also marks the
+  /// prayer as prayed (jamaah for mosque, on time otherwise) if not yet marked.
+  void setPrayerPlace(DateTime d, Salah s, String? place) {
+    final p = prayerDay(d);
+    if (place == null) {
+      p.places.remove(s);
+    } else {
+      p.places[s] = place;
+      if (!p.prayed(s)) p.marks[s] = place == 'mosque' ? PrayerMark.jamaah : PrayerMark.onTime;
+    }
+    prayers.save(p);
+  }
+
+  // ───────────────────────── day log ─────────────────────────
+
+  DayLog dayLog(DateTime d) => daylogs.byId('daylog-${dayKey(d)}') ?? DayLog(day: dayKey(d));
+
+  void setDayValue(DateTime d, String key, double? v) {
+    final l = dayLog(d);
+    v == null ? l.values.remove(key) : l.values[key] = v;
+    daylogs.save(l);
   }
 
   // ───────────────────────── tasks ─────────────────────────

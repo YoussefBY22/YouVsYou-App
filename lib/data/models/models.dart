@@ -23,8 +23,10 @@ class Col {
   static const prayers = 'prayers';
   static const sleep = 'sleep';
   static const events = 'events';
+  static const daylogs = 'daylogs';
+  static const ideal = 'ideal';
   static const settings = 'settings';
-  static const all = [tasks, projects, habits, goals, txns, categories, recurring, savings, workoutTypes, workouts, records, prayers, sleep, events, settings];
+  static const all = [tasks, projects, habits, goals, txns, categories, recurring, savings, workoutTypes, workouts, records, prayers, sleep, events, daylogs, ideal, settings];
 }
 
 /// Work / life area — used for the 9-to-5 balance view.
@@ -738,10 +740,16 @@ class PrayerDay {
   final String id;
   final String day; // dayKey
   Map<Salah, PrayerMark> marks;
+  /// Where each prayer was performed: 'mosque' | 'home' | 'work' | 'other' | any custom label.
+  Map<Salah, String> places;
 
-  PrayerDay({required this.day, Map<Salah, PrayerMark>? marks})
+  PrayerDay({required this.day, Map<Salah, PrayerMark>? marks, Map<Salah, String>? places})
       : id = 'prayer-$day',
-        marks = marks ?? {};
+        marks = marks ?? {},
+        places = places ?? {};
+
+  String? place(Salah s) => places[s];
+  int get mosqueCount => Salah.values.where((s) => prayed(s) && (places[s] == 'mosque' || mark(s) == PrayerMark.jamaah)).length;
 
   PrayerMark mark(Salah s) => marks[s] ?? PrayerMark.none;
   bool prayed(Salah s) => const {PrayerMark.onTime, PrayerMark.late, PrayerMark.jamaah, PrayerMark.qada}.contains(mark(s));
@@ -754,12 +762,17 @@ class PrayerDay {
           for (final s in Salah.values)
             if (j[s.name] != null) s: jEnum(PrayerMark.values, j[s.name], PrayerMark.none),
         },
+        places: {
+          for (final s in Salah.values)
+            if (j['${s.name}_at'] != null) s: j['${s.name}_at'] as String,
+        },
       );
 
   Map<String, dynamic> toJson() => {
         'id': id,
         'day': day,
         for (final e in marks.entries) e.key.name: e.value.name,
+        for (final e in places.entries) '${e.key.name}_at': e.value,
       };
 }
 
@@ -880,5 +893,85 @@ class CalEvent {
         'recurrence': recurrence.name,
         'remindMin': remindMin,
         'area': area.name,
+      };
+}
+
+// ─────────────────────────── Day log & Ideal self ───────────────────────────
+
+/// Manual daily metrics that the app cannot measure itself
+/// (social-media minutes, deep-work minutes, wake time, custom metrics…).
+/// One record per day, id = 'daylog-yyyy-MM-dd'.
+class DayLog {
+  final String id;
+  final String day;
+  Map<String, double> values; // metric key -> value
+  String note;
+
+  DayLog({required this.day, Map<String, double>? values, this.note = ''})
+      : id = 'daylog-$day',
+        values = values ?? {};
+
+  double? value(String key) => values[key];
+
+  factory DayLog.fromJson(Map<String, dynamic> j) => DayLog(
+        day: jStr(j['day']),
+        values: jMap(j['values']).map((k, v) => MapEntry(k, (v as num).toDouble())),
+        note: jStr(j['note']),
+      );
+
+  Map<String, dynamic> toJson() => {'id': id, 'day': day, 'values': values, 'note': note};
+}
+
+/// One standard of the "ideal self" (e.g. "5 prayers at the mosque",
+/// "≤ 10 min social media", "wake at 05:00"). [metric] is either a built-in
+/// key computed from app data (see features/rival/rival_metrics.dart) or
+/// 'custom:<id>' read from the DayLog.
+class IdealStandard {
+  final String id;
+  String title;
+  String metric;
+  double target;
+  String unit;
+  bool lowerIsBetter;
+  bool enabled;
+  String icon;
+  double order;
+
+  IdealStandard({
+    required this.id,
+    required this.title,
+    required this.metric,
+    required this.target,
+    this.unit = '',
+    this.lowerIsBetter = false,
+    this.enabled = true,
+    this.icon = 'target',
+    this.order = 0,
+  });
+
+  bool get isCustom => metric.startsWith('custom:');
+
+  factory IdealStandard.fromJson(Map<String, dynamic> j) => IdealStandard(
+        id: j['id'],
+        title: jStr(j['title']),
+        metric: jStr(j['metric']),
+        target: jNum(j['target']),
+        unit: jStr(j['unit']),
+        lowerIsBetter: jBool(j['lowerIsBetter']),
+        enabled: jBool(j['enabled'], true),
+        icon: jStr(j['icon'], 'target'),
+        order: jNum(j['order']),
+      );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'title': title,
+        'metric': metric,
+        'target': target,
+        'unit': unit,
+        'lowerIsBetter': lowerIsBetter,
+        'enabled': enabled,
+        'icon': icon,
+        'order': order,
       };
 }

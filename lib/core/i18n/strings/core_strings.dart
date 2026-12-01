@@ -1,8 +1,10 @@
 // Shared strings: navigation, common actions, lock screen, shell.
 const coreStrings = <String, Map<String, String>>{
   'en': {
-    'app.name': 'Nizam',
-    'app.tagline': 'Your life, in order.',
+    'app.name': 'You vs You',
+    'app.short': 'YvY',
+    'app.tagline': 'Today’s you vs. the best you.',
+    'nav.rival': 'You vs You',
     'nav.overview': 'Overview',
     'nav.tasks': 'Tasks',
     'nav.projects': 'Projects',
@@ -88,7 +90,8 @@ const coreStrings = <String, Map<String, String>>{
     'prayer.jumuah': "Jumu'ah",
   },
   'fr': {
-    'app.tagline': 'Votre vie, en ordre.',
+    'app.tagline': 'Toi aujourd’hui contre ta meilleure version.',
+    'nav.rival': 'Toi vs Toi',
     'nav.overview': "Vue d'ensemble",
     'nav.tasks': 'Tâches',
     'nav.projects': 'Projets',

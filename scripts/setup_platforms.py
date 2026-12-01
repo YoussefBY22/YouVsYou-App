@@ -82,7 +82,7 @@ if "android.speech.RecognitionService" not in m:
         1,
     )
 
-m = re.sub(r'android:label="[^"]*"', 'android:label="Nizam"', m, count=1)
+m = re.sub(r'android:label="[^"]*"', 'android:label="You vs You"', m, count=1)
 
 launch = "es.antonborri.home_widget.action.LAUNCH"
 if launch not in m:
@@ -158,7 +158,7 @@ print("✓ gradle patched (minSdk 24, desugaring)")
 main_cpp = os.path.join(WINDOWS, "runner", "main.cpp")
 if os.path.exists(main_cpp):
     c = read(main_cpp)
-    c = c.replace('L"nizam"', 'L"Nizam"')
+    c = c.replace('L"nizam"', 'L"You vs You"')
     c = c.replace("Win32Window::Size size(1280, 720);", "Win32Window::Size size(1440, 900);")
     write(main_cpp, c)
     print("✓ Windows window title")

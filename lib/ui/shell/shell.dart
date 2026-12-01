@@ -8,6 +8,7 @@ import '../../features/habits/habits_page.dart';
 import '../../features/overview/overview_page.dart';
 import '../../features/prayer/prayer_page.dart';
 import '../../features/projects/projects_page.dart';
+import '../../features/rival/rival_page.dart';
 import '../../features/settings/settings_page.dart';
 import '../../features/sleep/sleep_page.dart';
 import '../../features/tasks/tasks_page.dart';
@@ -18,6 +19,7 @@ import 'search.dart';
 
 Widget pageFor(Section s) => switch (s) {
       Section.overview => const OverviewPage(),
+      Section.rival => const RivalPage(),
       Section.tasks => const TasksPage(),
       Section.projects => const ProjectsPage(),
       Section.calendar => const CalendarPage(),
@@ -181,13 +183,7 @@ class _Sidebar extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.fromLTRB(4, 4, 4, 4),
                 child: Row(children: [
-                  Container(
-                    width: 34,
-                    height: 34,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(gradient: c.accentGradient, borderRadius: BorderRadius.circular(10)),
-                    child: Text('N', style: NzText.h3.copyWith(color: Colors.black)),
-                  ),
+                  const BrandMark(size: 34),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -201,7 +197,7 @@ class _Sidebar extends StatelessWidget {
               Expanded(
                 child: SingleChildScrollView(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    group(t('nav.group.workspace'), const [Section.overview, Section.tasks, Section.projects, Section.calendar]),
+                    group(t('nav.group.workspace'), const [Section.overview, Section.rival, Section.tasks, Section.projects, Section.calendar]),
                     group(t('nav.group.life'), const [Section.habits, Section.goals, Section.training, Section.prayer, Section.budget, Section.sleep]),
                   ]),
                 ),
@@ -501,7 +497,7 @@ class _MobileFrame extends StatelessWidget {
   void _openMenu(BuildContext context) {
     showNzSheet(context, builder: (ctx) {
       final c = NzColors.of(ctx);
-      const items = [Section.projects, Section.calendar, Section.habits, Section.goals, Section.training, Section.prayer, Section.sleep, Section.settings];
+      const items = [Section.rival, Section.projects, Section.calendar, Section.habits, Section.goals, Section.training, Section.prayer, Section.sleep, Section.settings];
       return GridView.count(
         crossAxisCount: 4,
         shrinkWrap: true,
