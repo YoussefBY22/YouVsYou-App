@@ -129,7 +129,7 @@ class CalToolbar extends StatelessWidget {
 }
 
 /// Buttons shared by both headers: sleep layer toggle, export .ics, new event.
-List<Widget> calActions(BuildContext context, CalCtl ctl, {bool withAdd = true}) {
+List<Widget> calActions(BuildContext context, CalCtl ctl) {
   final c = NzColors.of(context);
   return [
     NzIconButton(

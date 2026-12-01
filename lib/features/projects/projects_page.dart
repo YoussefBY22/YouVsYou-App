@@ -1,4 +1,9 @@
 import '../../ui/kit/kit.dart';
+import 'projects_desktop.dart';
+import 'projects_mobile.dart';
+
+export 'projects_desktop.dart' show ProjectsDesktopView;
+export 'projects_mobile.dart' show ProjectsMobileView;
 
 /// Entry point of the Projects section. Mobile and desktop designs live in separate widgets.
 class ProjectsPage extends StatelessWidget {
@@ -8,16 +13,4 @@ class ProjectsPage extends StatelessWidget {
         mobile: (_) => const ProjectsMobileView(),
         desktop: (_) => const ProjectsDesktopView(),
       );
-}
-
-class ProjectsMobileView extends StatelessWidget {
-  const ProjectsMobileView({super.key});
-  @override
-  Widget build(BuildContext context) => MobileScroll(children: [PageTitle(title: t('nav.projects'))]);
-}
-
-class ProjectsDesktopView extends StatelessWidget {
-  const ProjectsDesktopView({super.key});
-  @override
-  Widget build(BuildContext context) => DesktopScroll(children: [PageTitle(title: t('nav.projects'))]);
 }

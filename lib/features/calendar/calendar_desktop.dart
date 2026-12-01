@@ -57,7 +57,7 @@ class CalendarDesktopView extends StatelessWidget {
             ),
           ),
           const SizedBox(height: Nz.s3),
-          Panel(child: FreeTimeChips(day: sameDay(today(), ctl.day) || (ctl.day.isAfter(start.subtract(const Duration(days: 1))) && ctl.day.isBefore(addDays(start, 7)) && today().isAfter(start.subtract(const Duration(days: 1))) && today().isBefore(addDays(start, 7))) ? today() : ctl.day)),
+          Panel(child: FreeTimeChips(day: today())),
         ]);
       default:
         body = Panel(
