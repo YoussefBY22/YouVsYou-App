@@ -155,7 +155,7 @@ class _SecuritySectionState extends State<SecuritySection> {
       const SizedBox(height: 12),
       Align(alignment: Alignment.centerLeft, child: NzButton(label: t('settings.changePin'), onTap: _change)),
       if (_msg != null) ResultLine(_msg!, ok: _ok),
-      const SectionLabel('Auto-lock'),
+      SectionLabel(t('settings.autoLockTitle')),
       FieldRow(
         label: t('settings.autoLock'),
         hint: t('settings.autoLockHint'),
@@ -671,7 +671,7 @@ class _DataSectionState extends State<DataSection> {
         NzButton(label: t('settings.exportJson'), icon: Icons.download_rounded, kind: BtnKind.solid, onTap: _export),
         NzButton(label: _emailing ? t('settings.sending') : t('settings.emailBackup'), icon: Icons.forward_to_inbox_rounded, kind: BtnKind.ghost, onTap: _emailing ? null : _emailBackup),
       ]),
-      const SectionLabel('Import'),
+      SectionLabel(t('settings.importTitle')),
       NzField(controller: _import, maxLines: 8, hint: t('settings.importHint')),
       const SizedBox(height: 10),
       Align(alignment: Alignment.centerLeft, child: NzButton(label: t('settings.importJson'), icon: Icons.upload_rounded, onTap: _importing ? null : _doImport)),

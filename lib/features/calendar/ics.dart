@@ -13,7 +13,7 @@ String _utc(DateTime d) {
   return '${_local(u)}Z';
 }
 
-String _esc(String s) => s.replaceAll('\\', '\\\\').replaceAll(';', '\;').replaceAll(',', '\\,').replaceAll('\r\n', '\\n').replaceAll('\n', '\\n');
+String _esc(String s) => s.replaceAll('\\', '\\\\').replaceAll(';', r'\;').replaceAll(',', '\\,').replaceAll('\r\n', '\\n').replaceAll('\n', '\\n');
 
 /// Folds a content line at 75 octets (continuation lines start with a space).
 String _fold(String line) {
