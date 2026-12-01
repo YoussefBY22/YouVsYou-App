@@ -1,0 +1,7 @@
+.dart_tool/
+build/
+.flutter-plugins*
+*.iml
+.idea/
+android/app/google-services.json
+lib/core/config/secrets.dart
