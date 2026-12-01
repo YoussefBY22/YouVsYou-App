@@ -1,4 +1,4 @@
-# Nizam — developer guide (read before touching a feature)
+# You vs You — developer guide (read before touching a feature)
 
 Flutter app (Android phone + Windows desktop) for one user. Local-first JSON store, synced to Supabase.
 English UI by default, French optional. Dark theme first, light theme supported.

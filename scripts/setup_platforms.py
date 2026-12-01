@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """
-One-time platform setup for Nizam (run from the project root):
+One-time platform setup for You vs You (run from the project root):
 
     python scripts/setup_platforms.py
 
-1. Generates the android/ and windows/ folders with `flutter create` (if missing).
+1. Generates the android/, windows/ and web/ folders with `flutter create` (if missing).
 2. Copies the home-screen widgets (android_overlay/) into android/.
 3. Patches AndroidManifest.xml (permissions, widget receivers, notification
    receivers, widget-launch intent filter, speech recognizer query, app label).
 4. Patches android/app/build.gradle(.kts): minSdk 24 + core library desugaring
    (required by flutter_local_notifications).
-5. Sets the Windows window title to "Nizam".
+5. Sets the Windows window title to "You vs You".
 6. Runs `flutter pub get`.
 Safe to run several times (every patch checks whether it was already applied).
 """
@@ -23,6 +23,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ANDROID = os.path.join(ROOT, "android")
 WINDOWS = os.path.join(ROOT, "windows")
+WEB = os.path.join(ROOT, "web")
 SHELL = os.name == "nt"
 
 
@@ -44,7 +45,7 @@ def write(p, s):
 
 
 # 1 ─ platform folders
-missing = [p for p, d in (("android", ANDROID), ("windows", WINDOWS)) if not os.path.isdir(d)]
+missing = [p for p, d in (("android", ANDROID), ("windows", WINDOWS), ("web", WEB)) if not os.path.isdir(d)]
 if missing:
     sample_test = os.path.join(ROOT, "test", "widget_test.dart")
     had_sample_test = os.path.exists(sample_test)

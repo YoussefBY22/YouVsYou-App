@@ -59,7 +59,7 @@ void seedDemo(AppState app) {
 
   // Projects
   final projects = [
-    Project(id: 'demo-p1', name: 'Nizam app', subtitle: 'Side project', kind: ProjectKind.side, status: ProjectStatus.active, color: 0, start: d(-20), end: d(25), area: Area.life,
+    Project(id: 'demo-p1', name: 'You vs You app', subtitle: 'Side project', kind: ProjectKind.side, status: ProjectStatus.active, color: 0, start: d(-20), end: d(25), area: Area.life,
         milestones: [Milestone(id: 'demo-m1', title: 'MVP on phone', date: d(5)), Milestone(id: 'demo-m2', title: 'Desktop build', date: d(18))]),
     Project(id: 'demo-p2', name: 'Memorize Surah Al-Mulk', subtitle: 'Faith', kind: ProjectKind.faith, status: ProjectStatus.active, color: 4, start: d(-14), end: d(16), manualProgress: 0.43),
     Project(id: 'demo-p3', name: 'First muscle-up', subtitle: 'Calisthenics', kind: ProjectKind.fitness, status: ProjectStatus.active, color: 1, start: d(-30), end: d(40), manualProgress: 0.35),
@@ -188,7 +188,7 @@ void seedDemo(AppState app) {
   // Calendar events
   app.events.saveAll([
     CalEvent(id: 'demo-e1', title: 'Interview — Big Four', start: d(2, 10, 0), end: d(2, 11, 0), kind: EventKind.meeting, color: 3, area: Area.work),
-    CalEvent(id: 'demo-e2', title: 'Deep work: Nizam', start: d(0, 20, 0), end: d(0, 22, 0), kind: EventKind.focus, color: 0),
+    CalEvent(id: 'demo-e2', title: 'Deep work: You vs You', start: d(0, 20, 0), end: d(0, 22, 0), kind: EventKind.focus, color: 0),
     CalEvent(id: 'demo-e3', title: 'Football with friends', start: d(3, 18, 0), end: d(3, 20, 0), kind: EventKind.personal, color: 4),
     CalEvent(id: 'demo-e4', title: 'Family lunch', start: d(5, 13, 0), end: d(5, 15, 0), kind: EventKind.personal, color: 8),
   ]);

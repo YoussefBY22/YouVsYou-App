@@ -237,7 +237,7 @@ class PlatformBridge {
     if (await platform.secureRead('digest_last') == key) return;
     await platform.secureWrite('digest_last', key);
     try {
-      await send(app, I18n.lang == 'fr' ? 'Nizam — ton plan du ${shortDate(now, 'fr')}' : 'Nizam — your plan for ${shortDate(now, 'en')}', emailBody(app, now));
+      await send(app, I18n.lang == 'fr' ? 'You vs You — ton plan du ${shortDate(now, 'fr')}' : 'You vs You — your plan for ${shortDate(now, 'en')}', emailBody(app, now));
     } catch (_) {
       await platform.secureWrite('digest_last', '');
     }
