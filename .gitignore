@@ -5,3 +5,6 @@ build/
 .idea/
 android/app/google-services.json
 lib/core/config/secrets.dart
+android/
+windows/
+.metadata
