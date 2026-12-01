@@ -1,5 +1,4 @@
 import '../../ui/kit/kit.dart';
-import 'sleep_widgets.dart';
 
 /// Add a night (log == null) or edit an existing one.
 Future<void> showSleepEditor(BuildContext context, {SleepLog? log}) =>
@@ -123,7 +122,3 @@ class _SleepEditorState extends State<_SleepEditor> {
     ]);
   }
 }
-
-// keep the import used even if quality stars are only referenced elsewhere
-// ignore: unused_element
-Widget _stars(NzColors c, int q) => qualityStars(c, q);

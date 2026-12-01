@@ -1,3 +1,4 @@
+// ignore_for_file: avoid_print
 // Pure-Dart checks for the core logic. Run: dart run test/logic_test.dart
 // (no Flutter needed — these files don't import Flutter).
 import 'dart:convert';
