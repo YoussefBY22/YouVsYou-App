@@ -509,7 +509,7 @@ class _EmailSectionState extends State<EmailSection> {
     });
     await _save();
     try {
-      await EmailJs.send(app, subject: 'Nizam — test', message: t('settings.testBody'));
+      await EmailJs.send(app, subject: 'You vs You — test', message: t('settings.testBody'));
       _ok = true;
       _msg = t('settings.testSent', {'to': app.settings.email});
     } catch (e) {
@@ -655,7 +655,7 @@ class _DataSectionState extends State<DataSection> {
               'tasks: ${app.tasks.length}\nprojects: ${app.projects.length}\nhabits: ${app.habits.length}\ngoals: ${app.goals.length}\n'
               'transactions: ${app.txns.length}\nworkouts: ${app.workouts.length}\nprayer days: ${app.prayers.length}\n'
               'sleep logs: ${app.sleep.length}\nevents: ${app.events.length}\n\nsize: ${(json.length / 1024).round()} KB';
-      await EmailJs.send(app, subject: 'Nizam backup $_stamp', message: body);
+      await EmailJs.send(app, subject: 'You vs You backup $_stamp', message: body);
       _ok = true;
       _msg = small ? t('settings.backupEmailed') : t('settings.backupSummaryEmailed');
     } catch (e) {

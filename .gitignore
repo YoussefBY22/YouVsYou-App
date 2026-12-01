@@ -8,3 +8,4 @@ lib/core/config/secrets.dart
 android/
 windows/
 .metadata
+web/

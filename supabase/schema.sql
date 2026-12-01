@@ -1,4 +1,4 @@
--- Nizam — Supabase schema (run once in Supabase › SQL editor).
+-- You vs You — Supabase schema (run once in Supabase › SQL editor).
 -- One generic, owner-scoped table holds every collection as JSON documents.
 -- Local-first sync: the app pushes dirty rows (upsert) and pulls rows whose
 -- server-side `synced_at` is newer than its cursor. Conflicts: last write wins

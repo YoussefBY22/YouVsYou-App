@@ -340,7 +340,7 @@ class RealPlatformServices extends PlatformServices {
       final f = File('${dir.path}${Platform.pathSeparator}$fileName');
       await f.writeAsString(content);
       if (Platform.isAndroid || Platform.isIOS) {
-        await SharePlus.instance.share(ShareParams(files: [XFile(f.path)], subject: fileName, text: 'Nizam export'));
+        await SharePlus.instance.share(ShareParams(files: [XFile(f.path)], subject: fileName, text: 'You vs You export'));
       }
       return f.path;
     } catch (e) {
