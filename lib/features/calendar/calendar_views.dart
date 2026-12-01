@@ -79,9 +79,12 @@ class MonthGrid extends StatelessWidget {
                       else if (!tall)
                         SizedBox(
                           height: 6,
-                          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                            for (final k in kinds) Container(width: 5, height: 5, margin: const EdgeInsets.symmetric(horizontal: 1.5), decoration: BoxDecoration(color: k, shape: BoxShape.circle)),
-                          ]),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                              for (final k in kinds) Container(width: 5, height: 5, margin: const EdgeInsets.symmetric(horizontal: 1.5), decoration: BoxDecoration(color: k, shape: BoxShape.circle)),
+                            ]),
+                          ),
                         ),
                     ]),
                   ),

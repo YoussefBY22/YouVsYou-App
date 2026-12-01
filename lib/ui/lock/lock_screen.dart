@@ -65,7 +65,8 @@ class _LockScreenState extends State<LockScreen> with SingleTickerProviderStateM
         },
         child: SafeArea(
           child: Center(
-            child: ConstrainedBox(
+            child: SingleChildScrollView(
+              child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 340),
               child: Padding(
                 padding: const EdgeInsets.all(24),
@@ -124,6 +125,7 @@ class _LockScreenState extends State<LockScreen> with SingleTickerProviderStateM
                     Text(t('lock.hint'), textAlign: TextAlign.center, style: NzText.tiny.copyWith(color: c.textFaint)),
                 ]),
               ),
+            ),
             ),
           ),
         ),

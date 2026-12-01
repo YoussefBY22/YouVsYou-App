@@ -74,7 +74,7 @@ class _SleepEditorState extends State<_SleepEditor> {
           height: 44,
           padding: const EdgeInsets.symmetric(horizontal: 12),
           decoration: BoxDecoration(color: c.panelAlt, borderRadius: BorderRadius.circular(Nz.r2), border: Border.all(color: c.border)),
-          child: Row(children: [Icon(i, size: 16, color: c.textMuted), const SizedBox(width: 8), Text(s, style: NzText.bodyStrong.copyWith(color: c.text))]),
+          child: Row(children: [Icon(i, size: 16, color: c.textMuted), const SizedBox(width: 8), Flexible(child: Text(s, maxLines: 1, overflow: TextOverflow.ellipsis, style: NzText.bodyStrong.copyWith(color: c.text)))]),
         ),
       );
 

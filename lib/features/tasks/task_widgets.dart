@@ -203,7 +203,7 @@ class TaskLine extends StatelessWidget {
                   Row(mainAxisSize: MainAxisSize.min, children: [
                     Container(width: 6, height: 6, decoration: BoxDecoration(color: paletteColor(p?.color ?? 0), shape: BoxShape.circle)),
                     const SizedBox(width: 5),
-                    Text(proj, style: NzText.tiny.copyWith(color: c.textMuted)),
+                    Flexible(child: Text(proj, maxLines: 1, overflow: TextOverflow.ellipsis, style: NzText.tiny.copyWith(color: c.textMuted))),
                   ]),
                 if (showTime && task.hasTime && task.due != null) MetaItem(icon: Icons.schedule_rounded, text: hm(task.due!)),
                 if (task.isOverdue) MetaItem(icon: Icons.history_rounded, text: relativeDay(task.due!, I18n.lang), color: c.danger),

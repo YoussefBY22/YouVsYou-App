@@ -67,7 +67,7 @@ class MonthSwitcher extends StatelessWidget {
     final isCur = month.year == today().year && month.month == today().month;
     return Row(mainAxisSize: MainAxisSize.min, children: [
       NzIconButton(icon: Icons.chevron_left_rounded, size: 32, onTap: () => onChanged(DateTime(month.year, month.month - 1, 1))),
-      SizedBox(width: 150, child: Text(label, textAlign: TextAlign.center, style: NzText.h3.copyWith(color: c.text))),
+      SizedBox(width: 124, child: Text(label, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: NzText.h3.copyWith(color: c.text))),
       NzIconButton(icon: Icons.chevron_right_rounded, size: 32, onTap: () => onChanged(DateTime(month.year, month.month + 1, 1))),
       if (!isCur) ...[const SizedBox(width: 6), NzButton(label: t('common.today'), kind: BtnKind.ghost, small: true, onTap: () => onChanged(startOfMonth(today())))],
     ]);

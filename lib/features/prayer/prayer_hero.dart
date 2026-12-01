@@ -84,7 +84,7 @@ class _PrayerHeroState extends State<PrayerHero> {
           const Spacer(),
           Icon(Icons.place_outlined, size: 14, color: ink.withValues(alpha: 0.7)),
           const SizedBox(width: 3),
-          Text(city, style: NzText.smallStrong.copyWith(color: ink.withValues(alpha: 0.8))),
+          Flexible(child: Text(city, maxLines: 1, overflow: TextOverflow.ellipsis, style: NzText.smallStrong.copyWith(color: ink.withValues(alpha: 0.8)))),
         ]),
         const SizedBox(height: Nz.s4),
         Row(crossAxisAlignment: CrossAxisAlignment.end, children: [

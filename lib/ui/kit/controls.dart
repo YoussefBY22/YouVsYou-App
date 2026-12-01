@@ -105,7 +105,7 @@ class _SlidingTabsState extends State<SlidingTabs> with SingleTickerProviderStat
               style: NzText.smallStrong.copyWith(
                 color: i == widget.index ? (widget.underline ? c.text : c.pillDoneText) : c.textMuted,
               ),
-              child: Text(widget.tabs[i], maxLines: 1),
+              child: Text(widget.tabs[i], maxLines: 1, overflow: TextOverflow.ellipsis),
             ),
           ),
         )),

@@ -24,14 +24,24 @@ extension SectionInfo on Section {
 class Nav extends InheritedWidget {
   final Section current;
   final void Function(Section) go;
-  const Nav({super.key, required this.current, required this.go, required super.child});
+
+  /// Navigator of the section currently on screen (null before first build).
+  final NavigatorState? Function()? currentNavigator;
+  const Nav({super.key, required this.current, required this.go, required super.child, this.currentNavigator});
 
   static Nav of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<Nav>()!;
   static void goTo(BuildContext context, Section s) => context.getInheritedWidgetOfExactType<Nav>()?.go(s);
 
   /// Push a detail page in the current section's navigator.
-  static Future<T?> push<T>(BuildContext context, Widget page) =>
-      Navigator.of(context).push<T>(PageRouteBuilder<T>(
+  static Future<T?> push<T>(BuildContext context, Widget page) {
+    var nav = Navigator.of(context);
+    // Called from outside a section (quick-add sheet, root dialog): use the current section's navigator
+    // so the detail page keeps the shell chrome.
+    if (identical(nav, Navigator.of(context, rootNavigator: true))) {
+      final inner = context.getInheritedWidgetOfExactType<Nav>()?.currentNavigator?.call();
+      if (inner != null) nav = inner;
+    }
+    return nav.push<T>(PageRouteBuilder<T>(
         transitionDuration: const Duration(milliseconds: 320),
         reverseTransitionDuration: const Duration(milliseconds: 240),
         pageBuilder: (_, __, ___) => page,
@@ -43,6 +53,7 @@ class Nav extends InheritedWidget {
           );
         },
       ));
+  }
 
   @override
   bool updateShouldNotify(Nav old) => old.current != current;

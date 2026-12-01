@@ -365,7 +365,7 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> {
         ]);
       }),
     );
-    title.dispose();
+    Future.delayed(const Duration(milliseconds: 500), title.dispose);
   }
 
   // ───────────────── description + actions ─────────────────

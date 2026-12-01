@@ -43,6 +43,7 @@ String fmtDuration(Duration d, {bool seconds = false}) {
 
 /// "01:23:45" or "23:45"
 String clock(Duration d) {
+  if (d.isNegative) d = Duration.zero;
   final h = d.inHours, m = d.inMinutes % 60, s = d.inSeconds % 60;
   return h > 0 ? '${two(h)}:${two(m)}:${two(s)}' : '${two(m)}:${two(s)}';
 }

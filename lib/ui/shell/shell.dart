@@ -109,6 +109,7 @@ class _AppShellState extends State<AppShell> {
       child: Nav(
         current: _section,
         go: _go,
+        currentNavigator: () => _navKeys[_section]!.currentState,
         child: desktop ? _DesktopFrame(section: _section, onGo: _go, child: _content()) : _MobileFrame(section: _section, onGo: _go, child: _content()),
       ),
     );

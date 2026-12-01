@@ -55,7 +55,7 @@ class _DailyBarsState extends State<DailyBars> {
                     behavior: HitTestBehavior.opaque,
                     onTap: () => setState(() => _sel = _sel == i ? null : i),
                     child: SizedBox(
-                      width: w + gap,
+                      width: i == n - 1 ? w : w + gap,
                       height: h,
                       child: Align(
                         alignment: Alignment.bottomCenter,

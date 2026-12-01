@@ -31,18 +31,20 @@ class PillBar extends StatelessWidget {
       if (total <= 0 || visible.isEmpty) {
         return Container(height: height, decoration: BoxDecoration(color: c.pillIdle, borderRadius: BorderRadius.circular(Nz.rPill)));
       }
-      final avail = box.maxWidth - gap * (visible.length - 1);
+      final avail = math.max(0.0, (box.hasBoundedWidth ? box.maxWidth : 300.0) - gap * (visible.length - 1));
       // minimum pill width so a label always fits
       final minW = height * 1.25;
       final raw = visible.map((s) => s.value / total * avail).toList();
       final deficit = raw.fold<double>(0, (a, w) => a + (w < minW ? minW - w : 0));
       final bigSum = raw.where((w) => w >= minW).fold<double>(0, (a, w) => a + w);
-      final widths = raw.map((w) => w < minW ? minW : (bigSum == 0 ? w : w - deficit * (w / bigSum))).toList();
+      var widths = raw.map((w) => w < minW ? minW : (bigSum == 0 ? w : w - deficit * (w / bigSum))).toList();
+      final wSum = widths.fold<double>(0, (a, w) => a + w);
+      if (wSum > avail && wSum > 0) widths = widths.map((w) => w * avail / wSum).toList();
       return Row(children: [
         for (var i = 0; i < visible.length; i++) ...[
           if (i > 0) SizedBox(width: gap),
           TweenAnimationBuilder<double>(
-            tween: Tween(begin: 0, end: widths[i].clamp(0, box.maxWidth).toDouble()),
+            tween: Tween(begin: 0, end: widths[i].clamp(0.0, avail).toDouble()),
             duration: Nz.slow,
             curve: Nz.ease,
             builder: (_, w, __) => _pill(c, visible[i], w),
@@ -279,7 +281,7 @@ class BarChart extends StatelessWidget {
             for (var i = 0; i < n; i++)
               Tooltip(
                 message: valueLabel?.call(values[i]) ?? values[i].toStringAsFixed(0),
-                child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
+                child: SizedBox(width: w, child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
                   TweenAnimationBuilder<double>(
                     tween: Tween(begin: 0, end: maxV == 0 ? 0 : values[i] / maxV),
                     duration: Duration(milliseconds: 420 + i * 18),
@@ -298,10 +300,10 @@ class BarChart extends StatelessWidget {
                     const SizedBox(height: 4),
                     SizedBox(
                       height: 14,
-                      child: Text(i < labels.length ? labels[i] : '', style: NzText.tiny.copyWith(color: i == highlight ? c.text : c.textFaint, fontSize: 10)),
+                      child: FittedBox(fit: BoxFit.scaleDown, child: Text(i < labels.length ? labels[i] : '', maxLines: 1, style: NzText.tiny.copyWith(color: i == highlight ? c.text : c.textFaint, fontSize: 10))),
                     ),
                   ],
-                ]),
+                ])),
               ),
           ],
         );
@@ -421,8 +423,8 @@ class HeatGrid extends StatelessWidget {
     final c = NzColors.of(context);
     final cols = (cells.length / rows).ceil();
     return SizedBox(
-      height: rows * (cell + gap) - gap,
-      width: cols * (cell + gap) - gap,
+      height: math.max(0, rows * (cell + gap) - gap),
+      width: math.max(0, cols * (cell + gap) - gap),
       child: CustomPaint(painter: _HeatPainter(cells, rows, cell, gap, color ?? c.accent, c.pillIdle)),
     );
   }

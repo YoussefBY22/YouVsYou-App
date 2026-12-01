@@ -414,8 +414,8 @@ class _SyncSectionState extends State<SyncSection> {
                 Container(width: 8, height: 8, decoration: BoxDecoration(color: col, shape: BoxShape.circle)),
                 const SizedBox(width: 8),
                 Text(label, style: NzText.bodyStrong.copyWith(color: c.text)),
-                const Spacer(),
-                Text(last == null ? t('settings.neverSynced') : t('settings.lastSync', {'t': '${relativeDay(last, app.settings.lang)} ${hm(last)}'}), style: NzText.tiny.copyWith(color: c.textFaint)),
+                const SizedBox(width: 8),
+                Expanded(child: Text(last == null ? t('settings.neverSynced') : t('settings.lastSync', {'t': '${relativeDay(last, app.settings.lang)} ${hm(last)}'}), maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.end, style: NzText.tiny.copyWith(color: c.textFaint))),
               ]),
               if (app.sync.lastError != null) ...[
                 const SizedBox(height: 6),

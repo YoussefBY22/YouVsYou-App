@@ -173,7 +173,7 @@ class NextPrayerBody extends StatelessWidget {
         Row(children: [
           Icon(Icons.mosque_outlined, size: 15, color: muted),
           const SizedBox(width: 6),
-          Text('${prayerName(slot)} · ${hm(at)}', style: NzText.smallStrong.copyWith(color: muted)),
+          Flexible(child: Text('${prayerName(slot)} · ${hm(at)}', maxLines: 1, overflow: TextOverflow.ellipsis, style: NzText.smallStrong.copyWith(color: muted))),
         ]),
         SizedBox(height: big ? 8 : 4),
         Text(clock(left.isNegative ? Duration.zero : left), style: NzText.number(big ? 34 : 24).copyWith(color: fg)),

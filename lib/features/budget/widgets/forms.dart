@@ -97,7 +97,7 @@ class _GoalFormState extends State<_GoalForm> {
       FieldRow(label: t('budget.icon'), child: IconPickerGrid(selected: _icon, color: color, keys: goalIconKeys, onSelect: (k) => setState(() => _icon = k))),
       FieldRow(label: t('budget.color'), child: ColorPickerRow(selected: _color, onSelect: (i) => setState(() => _color = i))),
       const SizedBox(height: Nz.s3),
-      NzButton(label: t('common.save'), icon: Icons.check_rounded, expand: true, onTap: _name.text.trim().isEmpty && g == null ? null : _save),
+      NzButton(label: t('common.save'), icon: Icons.check_rounded, expand: true, onTap: _save),
       if (g != null) ...[
         const SizedBox(height: Nz.s2),
         NzButton(

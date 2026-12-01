@@ -336,7 +336,7 @@ class _DayColumn extends StatelessWidget {
                 top: p.top + 1,
                 height: p.height - 2,
                 left: 3 + (w - 6) * p.lane / p.lanes,
-                width: (w - 6) / p.lanes - 2,
+                width: math.max(0.0, (w - 6) / p.lanes - 2),
                 child: _Block(item: p.item, height: p.height, compact: compact),
               ),
             if (nowKey != null) ...[
@@ -386,27 +386,36 @@ class _Block extends StatelessWidget {
         decoration: item.done ? TextDecoration.lineThrough : null,
       ),
     );
+    final content = isTask
+        ? Row(children: [
+            Icon(item.done ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded, size: 12, color: col),
+            const SizedBox(width: 4),
+            Expanded(child: title),
+          ])
+        : Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+            Row(children: [
+              if (isWorkout) ...[const Icon(Icons.fitness_center_rounded, size: 11, color: Color(0xFF1A1206)), const SizedBox(width: 4)],
+              Expanded(child: title),
+            ]),
+            if (height > 40 && !compact)
+              Text('${hm(item.start)}–${hm(item.end)}', style: NzText.tiny.copyWith(color: isWorkout ? const Color(0xFF1A1206).withValues(alpha: 0.7) : c.textMuted, fontSize: 10)),
+          ]);
+    // OverflowBox: very short blocks (22-24px) must clip instead of raising a RenderFlex overflow.
+    final inner = Padding(
+      padding: EdgeInsets.symmetric(horizontal: isTask ? 6 : 8, vertical: isTask ? 1 : (height < 34 ? 2 : 4)),
+      child: ClipRect(child: OverflowBox(alignment: isTask ? Alignment.centerLeft : Alignment.topLeft, minHeight: 0, maxHeight: double.infinity, child: content)),
+    );
+    // A coloured left edge cannot be a Border (non-uniform border + borderRadius asserts), so it is a strip.
     final child = Container(
-      padding: EdgeInsets.symmetric(horizontal: isTask ? 6 : 8, vertical: isTask ? 2 : 4),
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: isWorkout ? col : (isTask ? c.panelAlt : col.withValues(alpha: 0.22)),
         borderRadius: BorderRadius.circular(isTask ? Nz.rPill : 9),
-        border: isTask ? Border.all(color: col.withValues(alpha: 0.6)) : Border(left: BorderSide(color: col, width: 3)),
+        border: isTask ? Border.all(color: col.withValues(alpha: 0.6)) : null,
       ),
       child: isTask
-          ? Row(children: [
-              Icon(item.done ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded, size: 12, color: col),
-              const SizedBox(width: 4),
-              Expanded(child: title),
-            ])
-          : Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              Row(children: [
-                if (isWorkout) ...[const Icon(Icons.fitness_center_rounded, size: 11, color: Color(0xFF1A1206)), const SizedBox(width: 4)],
-                Expanded(child: title),
-              ]),
-              if (height > 40 && !compact)
-                Text('${hm(item.start)}–${hm(item.end)}', style: NzText.tiny.copyWith(color: isWorkout ? const Color(0xFF1A1206).withValues(alpha: 0.7) : c.textMuted, fontSize: 10)),
-            ]),
+          ? inner
+          : Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [Container(width: 3, color: col), Expanded(child: inner)]),
     );
     return ClipRect(
       child: Pressable(

@@ -17,7 +17,9 @@ Future<void> showVoiceCapture(BuildContext context, {String? projectId}) async {
   toast(context, t('projects.voice.created'));
   if (projectId == null) {
     try {
-      Nav.push(context, ProjectDetailPage(projectId: id));
+      Nav.goTo(context, Section.projects);
+      await WidgetsBinding.instance.endOfFrame;
+      if (context.mounted) Nav.push(context, ProjectDetailPage(projectId: id));
     } catch (_) {}
   }
 }

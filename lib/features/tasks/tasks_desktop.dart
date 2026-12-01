@@ -225,7 +225,7 @@ class _MyDay extends StatelessWidget {
     var free = (22 * 60 - from).clamp(0, 24 * 60);
     final s = app.settings;
     if (s.workEnabled && s.workDays.contains(now.weekday)) {
-      int p(String v) => int.tryParse(v.split(':').first)! * 60 + int.tryParse(v.split(':').last)!;
+      int p(String v) => (int.tryParse(v.split(':').first) ?? 0) * 60 + (int.tryParse(v.split(':').last) ?? 0);
       final ws = p(s.workStart), we = p(s.workEnd);
       final overlap = (we < 22 * 60 ? we : 22 * 60) - (ws > from ? ws : from);
       if (overlap > 0) free -= overlap;
