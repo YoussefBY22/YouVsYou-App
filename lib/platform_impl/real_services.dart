@@ -50,13 +50,21 @@ class RealPlatformServices extends PlatformServices {
     return f.readAsString();
   }
 
+  // Writes are queued: two overlapping saves used to share the same .tmp file,
+  // so the second rename failed with "No such file" (data not saved).
+  Future<void> _writeQueue = Future.value();
+
   @override
-  Future<void> writeText(String name, String content) async {
-    final dir = await _appDir();
-    final f = File('${dir.path}${Platform.pathSeparator}$name');
-    final tmp = File('${f.path}.tmp');
-    await tmp.writeAsString(content, flush: true);
-    await tmp.rename(f.path); // atomic replace → no half-written database
+  Future<void> writeText(String name, String content) {
+    final run = _writeQueue.catchError((_) {}).then((_) async {
+      final dir = await _appDir();
+      final f = File('${dir.path}${Platform.pathSeparator}$name');
+      final tmp = File('${f.path}.tmp');
+      await tmp.writeAsString(content, flush: true);
+      await tmp.rename(f.path); // atomic replace → no half-written database
+    });
+    _writeQueue = run;
+    return run;
   }
 
   // ───────────── secure storage ─────────────
@@ -112,7 +120,12 @@ class RealPlatformServices extends PlatformServices {
       );
       final android = _notes.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
       await android?.requestNotificationsPermission();
-      await android?.requestExactAlarmsPermission();
+      // Opens the system "Alarms & reminders" page: ask once only, the
+      // scheduler falls back to inexact alarms when it is not granted.
+      if (android != null && await android.canScheduleExactNotifications() != true && await secureRead('exact_alarm_asked') != '1') {
+        await secureWrite('exact_alarm_asked', '1');
+        await android.requestExactAlarmsPermission();
+      }
       final launch = await _notes.getNotificationAppLaunchDetails();
       final p = launch?.notificationResponse?.payload;
       if (launch?.didNotificationLaunchApp == true && p != null) {
@@ -220,11 +233,14 @@ class RealPlatformServices extends PlatformServices {
   void _initWidgetClicks() {
     if (!Platform.isAndroid || _widgetClicksReady) return;
     _widgetClicksReady = true;
-    String? decode(Uri u) => '${u.host}:${u.pathSegments.isEmpty ? '' : u.pathSegments.first}';
-    HomeWidget.initialLaunch<String>(decode).then((a) {
-      if (a != null) Future.delayed(const Duration(milliseconds: 800), () => _actions.add(a));
+    // nizam://open/tasks → 'open:tasks', nizam://action/sleep → 'action:sleep'
+    String decode(Uri u) => '${u.host}:${u.pathSegments.isEmpty ? '' : u.pathSegments.first}';
+    HomeWidget.initiallyLaunchedFromHomeWidget().then((u) {
+      if (u != null) Future.delayed(const Duration(milliseconds: 800), () => _actions.add(decode(u)));
     }).catchError((_) {});
-    HomeWidget.launches<String>(decode).listen(_actions.add, onError: (_) {});
+    HomeWidget.widgetClicked.listen((u) {
+      if (u != null) _actions.add(decode(u));
+    }, onError: (_) {});
   }
 
   @override

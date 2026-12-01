@@ -13,7 +13,8 @@ dependencies:
   # --- platform plugins (only imported from lib/platform_impl/) ---
   path_provider: ^2.1.6
   flutter_secure_storage: ^11.2.0
-  flutter_local_notifications: ^23.0.4
+  # 22.x: 23.x needs compileSdk 37, which the Android Gradle plugin 9.0 cannot load
+  flutter_local_notifications: ^22.3.1
   timezone: ^0.11.0
   home_widget: ^0.10.0
   speech_to_text: ^7.3.0

@@ -46,7 +46,14 @@ def write(p, s):
 # 1 ─ platform folders
 missing = [p for p, d in (("android", ANDROID), ("windows", WINDOWS)) if not os.path.isdir(d)]
 if missing:
-    run(f"flutter create --org com.seif --project-name nizam --platforms {','.join(missing)} .")
+    sample_test = os.path.join(ROOT, "test", "widget_test.dart")
+    had_sample_test = os.path.exists(sample_test)
+    try:
+        run(f"flutter create --org com.seif --project-name nizam --platforms {','.join(missing)} .")
+    finally:
+        # flutter create adds a counter-app test that does not compile here
+        if not had_sample_test and os.path.exists(sample_test):
+            os.remove(sample_test)
 
 # 2 ─ widget sources
 src = os.path.join(ROOT, "android_overlay")
