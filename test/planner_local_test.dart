@@ -12,6 +12,23 @@ void main() {
       "First, watch the official course. Then, build a small todo app, then build a small todo app. "
       "Also read the docs every day for 20 minutes, and call Sam about the review tomorrow. "
       "\n- publish it on GitHub\n- write a blog post";
+  const phases = "I want to create a project going to work. The first phase is to wake up, it consists of drinking water, praying and taking a shower. "
+      "The second phase is to get ready, it consists of getting dressed and eating breakfast. The third phase is to go to work, take the bus then walk to the office.";
+  final ph = localOrganize(phases);
+  print('PHASES: ${ph.projectName}');
+  for (final t in ph.tasks) {
+    print('  - ${t.title} after=${t.afterPrevious} ${t.subtasks}');
+  }
+  if (ph.tasks.length != 3) throw StateError('expected 3 phases, got ${ph.tasks.length}');
+  if (ph.tasks[0].subtasks.length != 3) throw StateError('phase 1 should have 3 steps: ${ph.tasks[0].subtasks}');
+  if (!ph.tasks[1].afterPrevious || ph.tasks[0].afterPrevious) throw StateError('phases must be chained');
+  const phFr = "Projet aller au travail. La première étape c'est se réveiller, elle consiste à boire de l'eau, prier et prendre une douche. "
+      "La deuxième étape est se préparer : s'habiller, petit-déjeuner. La troisième étape est d'aller au travail, prendre le bus puis marcher.";
+  final pf = localOrganize(phFr);
+  for (final t in pf.tasks) {
+    print('  - ${t.title} after=${t.afterPrevious} ${t.subtasks}');
+  }
+  if (pf.tasks.length != 3 || pf.tasks[0].subtasks.length != 3) throw StateError('FR phases wrong');
   for (final s in [fr, en]) {
     final p = localOrganize(s);
     print('PROJECT: ${p.projectName} [${p.kind}] end=${p.endInDays}');

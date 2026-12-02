@@ -1,6 +1,7 @@
 // Strings for the projects feature. Keys are prefixed with 'projects.'.
 const projectsStrings = <String, Map<String, String>>{
   'en': {
+    'projects.voice.afterPrev': 'Starts after the previous step',
     'projects.timeline.project': 'Project',
     'projects.subtitle': '{n} projects in progress, {m} due this week',
     'projects.subtitleMobile': '{n} in progress',
@@ -91,6 +92,7 @@ const projectsStrings = <String, Map<String, String>>{
     'projects.voice.untitled': 'New project',
   },
   'fr': {
+    'projects.voice.afterPrev': 'Commence après l\'étape précédente',
     'projects.timeline.project': 'Projet',
     'projects.subtitle': '{n} projets en cours, {m} à livrer cette semaine',
     'projects.subtitleMobile': '{n} en cours',

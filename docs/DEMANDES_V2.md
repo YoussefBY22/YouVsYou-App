@@ -28,10 +28,10 @@ Statut : [ ] à faire · [x] fait et vérifié · [~] partiel (voir note)
 - [x] T6 Tableau en colonnes empilées verticalement, cartes plus basses, animation vers Terminé, boutons rapides
 - [x] T7 Appui long : sous-tâches
 ## Projets
-- [ ] P1 Phases et sous-tâches avec dépendances
-- [ ] P2 Plan écrit : ne plus perdre la première phase ; tester avec « aller au travail » en 3 phases
-- [ ] P3 Dictée : reprendre après une pause sans effacer
-- [ ] P4 Dictée en français (bascule EN/FR conservée)
+- [x] P1 Phases et sous-tâches avec dépendances
+- [x] P2 Plan écrit : ne plus perdre la première phase ; tester avec « aller au travail » en 3 phases
+- [~] P3 Dictée : reprendre après une pause sans effacer
+- [~] P4 Dictée en français (bascule EN/FR conservée)
 ## Accueil, widgets, travail, idéal, prière
 - [ ] W1 Aucun widget de prière ; widget Habitudes ouvre Habitudes ; nouveaux widgets (projets…)
 - [ ] V1 Rubrique « Travail » : statut (sans emploi / employé), engagements ; ne plus supposer 9 h-17 h

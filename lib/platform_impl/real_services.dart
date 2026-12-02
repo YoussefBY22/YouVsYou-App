@@ -28,6 +28,7 @@ class RealPlatformServices extends PlatformServices {
   // speech session state
   bool _listening = false;
   String _committed = '';
+  String _partial = ''; // words heard since the last final result
   String _locale = 'en_US';
   void Function(String, bool)? _onResult;
 
@@ -290,12 +291,24 @@ class RealPlatformServices extends PlatformServices {
     }
   }
 
+  /// Keeps what was heard before a pause, even when the recognizer stopped without a final result.
+  void _commitPartial() {
+    if (_partial.isNotEmpty) _committed = '$_committed $_partial'.trim();
+    _partial = '';
+  }
+
   void _listen() {
+    _commitPartial();
     _speech.listen(
       onResult: (r) {
-        final text = '$_committed ${r.recognizedWords}'.trim();
-        if (r.finalResult) _committed = text;
-        _onResult?.call(text, false);
+        if (r.finalResult) {
+          _committed = '$_committed ${r.recognizedWords}'.trim();
+          _partial = '';
+          _onResult?.call(_committed, false);
+        } else {
+          _partial = r.recognizedWords;
+          _onResult?.call('$_committed $_partial'.trim(), false);
+        }
       },
       listenOptions: SpeechListenOptions(
         partialResults: true,
@@ -312,10 +325,27 @@ class RealPlatformServices extends PlatformServices {
   Future<void> startListening({required void Function(String text, bool isFinal) onResult, String locale = 'en_US'}) async {
     if (!await speechAvailable()) throw StateError('Speech recognition unavailable');
     _committed = '';
-    _locale = locale;
+    _partial = '';
+    _locale = await _bestLocale(locale);
     _onResult = onResult;
     _listening = true;
     _listen();
+  }
+
+  /// The device's own id for the wanted language (e.g. 'fr-FR' vs 'fr_FR'), so French is really used.
+  Future<String> _bestLocale(String wanted) async {
+    try {
+      final all = await _speech.locales();
+      final norm = wanted.replaceAll('-', '_').toLowerCase();
+      for (final l in all) {
+        if (l.localeId.replaceAll('-', '_').toLowerCase() == norm) return l.localeId;
+      }
+      final lang = norm.split('_').first;
+      for (final l in all) {
+        if (l.localeId.toLowerCase().startsWith(lang)) return l.localeId;
+      }
+    } catch (_) {}
+    return wanted;
   }
 
   @override
@@ -323,6 +353,7 @@ class RealPlatformServices extends PlatformServices {
     _listening = false;
     await _speech.stop();
     await Future.delayed(const Duration(milliseconds: 300));
+    _commitPartial();
     _onResult?.call(_committed.trim(), true);
     _onResult = null;
   }

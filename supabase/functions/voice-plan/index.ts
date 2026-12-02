@@ -9,13 +9,14 @@ The user speaks freely (English or French, possibly mixed, Tunisian context), re
 Return ONLY a JSON object, no markdown, matching exactly:
 {"project":{"name":string,"summary":string,"kind":"work"|"learning"|"fitness"|"faith"|"personal"|"side","endInDays":number|null},
  "cleanTranscript":string,
- "tasks":[{"title":string,"notes":string,"estimateMin":number,"dayOffset":number,"priority":0|1|2,"recurrence":"none"|"daily"|"weekdays"|"weekly"}],
+ "tasks":[{"title":string,"notes":string,"estimateMin":number,"dayOffset":number,"priority":0|1|2,"recurrence":"none"|"daily"|"weekdays"|"weekly","subtasks":string[],"afterPrevious":boolean}],
  "milestones":[{"title":string,"dayOffset":number}]}
 Rules:
 - cleanTranscript: the same ideas, punctuated, de-duplicated, filler removed, in the user's language.
 - Merge duplicates. Order tasks logically (dependencies first). Titles: short imperative, max 8 words, user's language.
 - estimateMin: realistic (15–240). dayOffset: days from today (0 = today); spread work realistically, ~2–4 focused hours per weekday
   because the user has a 9-to-5 job; weekends can hold more.
+- Phases / steps / stages ("the first phase is X, it consists of A, B, C") → ONE task per phase titled X with subtasks [A, B, C]; every phase after the first has afterPrevious true. Never drop the first phase.
 - Recurring practice (e.g. "every day 20 push-ups", "memorize 5 verses daily") → recurrence "daily" with dayOffset 0.
 - priority 2 only for what the user calls important/urgent/first.
 - Add 1–4 milestones when the plan spans more than a week. endInDays = realistic total duration.
