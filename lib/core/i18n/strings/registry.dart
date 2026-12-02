@@ -11,6 +11,7 @@ import 'rival_strings.dart';
 import 'budget_strings.dart';
 import 'sleep_strings.dart';
 import 'settings_strings.dart';
+import 'work_strings.dart';
 
 /// Every feature owns one string table file; register it here.
 const allStringTables = <Map<String, Map<String, String>>>[
@@ -27,4 +28,5 @@ const allStringTables = <Map<String, Map<String, String>>>[
   budgetStrings,
   sleepStrings,
   settingsStrings,
+  workStrings,
 ];

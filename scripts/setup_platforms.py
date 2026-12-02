@@ -5,7 +5,8 @@ One-time platform setup for You vs You (run from the project root):
     python scripts/setup_platforms.py
 
 1. Generates the android/, windows/ and web/ folders with `flutter create` (if missing).
-2. Copies the home-screen widgets (android_overlay/) into android/.
+2. Copies the home-screen widgets and launcher icons (android_overlay/) into android/,
+   and the favicons / app icon (web_overlay/, windows_overlay/) into web/ and windows/.
 3. Patches AndroidManifest.xml (permissions, widget receivers, notification
    receivers, widget-launch intent filter, speech recognizer query, app label).
 4. Patches android/app/build.gradle(.kts): minSdk 24 + core library desugaring
@@ -25,6 +26,10 @@ ANDROID = os.path.join(ROOT, "android")
 WINDOWS = os.path.join(ROOT, "windows")
 WEB = os.path.join(ROOT, "web")
 SHELL = os.name == "nt"
+try:
+    sys.stdout.reconfigure(encoding="utf-8")  # the ✓ marks on a Windows console
+except Exception:
+    pass
 
 
 def run(cmd):
@@ -66,6 +71,30 @@ for base, _, files in os.walk(src):
         shutil.copy2(os.path.join(base, f), os.path.join(dst_dir, f))
 print("✓ widgets copied")
 
+# 2b ─ app icons and favicons (built by scripts/make_brand.py)
+for name, dst in (("web_overlay", WEB), ("windows_overlay", WINDOWS)):
+    src = os.path.join(ROOT, name)
+    if not os.path.isdir(src) or not os.path.isdir(dst):
+        continue
+    for base, _, files in os.walk(src):
+        dst_dir = os.path.join(dst, os.path.relpath(base, src))
+        os.makedirs(dst_dir, exist_ok=True)
+        for f in files:
+            shutil.copy2(os.path.join(base, f), os.path.join(dst_dir, f))
+web_manifest = os.path.join(WEB, "manifest.json")
+if os.path.exists(web_manifest):
+    w = read(web_manifest).replace("#0175C2", "#000000")
+    w = re.sub(r'"name": "[^"]*"', '"name": "You vs You"', w, count=1)
+    w = re.sub(r'"short_name": "[^"]*"', '"short_name": "You vs You"', w, count=1)
+    write(web_manifest, w)
+web_index = os.path.join(WEB, "index.html")
+if os.path.exists(web_index):
+    w = read(web_index)
+    w = re.sub(r"<title>[^<]*</title>", "<title>You vs You</title>", w)
+    w = re.sub(r'(apple-mobile-web-app-title" content=")[^"]*"', r'\1You vs You"', w)
+    write(web_index, w)
+print("✓ icons copied")
+
 # 3 ─ manifest
 manifest_path = os.path.join(ANDROID, "app", "src", "main", "AndroidManifest.xml")
 m = read(manifest_path)
@@ -105,11 +134,17 @@ if launch not in m:
 
 widgets = [
     ("TodayTasksWidget", "widget_today_tasks_info"),
-    ("NextPrayerWidget", "widget_next_prayer_info"),
-    ("PrayerDayWidget", "widget_prayer_day_info"),
+    ("ProjectsWidget", "widget_projects_info"),
     ("DayRingWidget", "widget_day_ring_info"),
     ("BudgetWidget", "widget_budget_info"),
 ]
+# widgets that no longer exist (prayer widgets were removed)
+for gone in ("NextPrayerWidget", "PrayerDayWidget"):
+    m = re.sub(r'\s*<receiver android:name="\.widgets\.' + gone + r'".*?</receiver>', "", m, flags=re.S)
+for f in ("layout/widget_next_prayer.xml", "layout/widget_prayer_day.xml", "xml/widget_next_prayer_info.xml", "xml/widget_prayer_day_info.xml"):
+    old = os.path.join(ANDROID, "app", "src", "main", "res", f)
+    if os.path.exists(old):
+        os.remove(old)
 receivers = ""
 for cls, res in widgets:
     if f".widgets.{cls}" not in m:

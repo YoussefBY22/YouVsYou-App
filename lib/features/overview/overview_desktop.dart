@@ -1,5 +1,6 @@
 import '../../ui/kit/kit.dart';
 import 'widgets/overview_cards.dart';
+import '../rival/race_card.dart';
 
 class OverviewDesktopView extends StatelessWidget {
   const OverviewDesktopView({super.key});
@@ -25,20 +26,20 @@ class OverviewDesktopView extends StatelessWidget {
           return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(flex: 5, child: col(const [StandsPanel(), LifePulseCard(), TrainingWeekCard(height: 110)], 0)),
             const SizedBox(width: Nz.s4),
-            Expanded(flex: 4, child: col(const [UpNextCard(), HabitsTodayCard(), BalanceCard(), SleepCard()], 1)),
+            Expanded(flex: 4, child: col(const [RaceCard(), UpNextCard(), HabitsTodayCard(), BalanceCard(), SleepCard()], 1)),
             const SizedBox(width: Nz.s4),
-            Expanded(flex: 4, child: col(const [BudgetHero(), TaskStatusCard(), NextPrayerCard(), XpCard()], 2)),
+            Expanded(flex: 4, child: col(const [BudgetHero(), TaskStatusCard(), XpCard(), NextPrayerCard()], 2)),
           ]);
         }
         return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
             flex: 6,
-            child: col(const [StandsPanel(), LifePulseCard(), UpNextCard(), HabitsTodayCard(), TrainingWeekCard(height: 110)], 0),
+            child: col(const [RaceCard(), StandsPanel(), LifePulseCard(), UpNextCard(), HabitsTodayCard(), TrainingWeekCard(height: 110)], 0),
           ),
           const SizedBox(width: Nz.s4),
           Expanded(
             flex: 4,
-            child: col(const [BudgetHero(), TaskStatusCard(), NextPrayerCard(), XpCard(), BalanceCard(), SleepCard()], 1),
+            child: col(const [BudgetHero(), TaskStatusCard(), XpCard(), BalanceCard(), SleepCard(), NextPrayerCard()], 1),
           ),
         ]);
       }),

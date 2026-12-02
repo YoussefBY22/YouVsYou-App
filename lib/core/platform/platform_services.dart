@@ -28,6 +28,7 @@ class WidgetPayload {
   final double leftThisMonth;
   final String currency;
   final int streak;
+  final List<Map<String, Object?>> projects; // {name, pct, next}
   const WidgetPayload({
     required this.todayTasks,
     required this.nextPrayerName,
@@ -41,6 +42,7 @@ class WidgetPayload {
     required this.leftThisMonth,
     required this.currency,
     required this.streak,
+    this.projects = const [],
   });
 }
 

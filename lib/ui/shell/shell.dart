@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import '../../data/sync/sync_engine.dart';
+import '../../features/work/work_page.dart';
 import '../../features/budget/budget_page.dart';
 import '../../features/calendar/calendar_page.dart';
 import '../../features/goals/goals_page.dart';
@@ -30,6 +31,7 @@ Widget pageFor(Section s) => switch (s) {
       Section.budget => const BudgetPage(),
       Section.sleep => const SleepPage(),
       Section.settings => const SettingsPage(),
+      Section.work => const WorkPage(),
     };
 
 /// Root layout: sidebar + top bar on desktop, header + bottom bar on mobile.
@@ -197,7 +199,7 @@ class _Sidebar extends StatelessWidget {
               Expanded(
                 child: SingleChildScrollView(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    group(t('nav.group.workspace'), const [Section.overview, Section.rival, Section.tasks, Section.projects, Section.calendar]),
+                    group(t('nav.group.workspace'), const [Section.overview, Section.rival, Section.tasks, Section.projects, Section.work, Section.calendar]),
                     group(t('nav.group.life'), const [Section.habits, Section.goals, Section.training, Section.prayer, Section.budget, Section.sleep]),
                   ]),
                 ),
@@ -497,7 +499,7 @@ class _MobileFrame extends StatelessWidget {
   void _openMenu(BuildContext context) {
     showNzSheet(context, builder: (ctx) {
       final c = NzColors.of(ctx);
-      const items = [Section.rival, Section.projects, Section.calendar, Section.habits, Section.goals, Section.training, Section.prayer, Section.sleep, Section.settings];
+      const items = [Section.rival, Section.projects, Section.work, Section.calendar, Section.habits, Section.goals, Section.training, Section.prayer, Section.sleep, Section.settings];
       return GridView.count(
         crossAxisCount: 4,
         shrinkWrap: true,

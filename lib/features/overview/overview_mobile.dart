@@ -3,6 +3,7 @@ import '../../ui/kit/kit.dart';
 import 'overview_logic.dart';
 import 'widgets/overview_cards.dart';
 import 'widgets/overview_common.dart';
+import '../rival/race_card.dart';
 
 class OverviewMobileView extends StatelessWidget {
   const OverviewMobileView({super.key});
@@ -73,7 +74,7 @@ class OverviewMobileView extends StatelessWidget {
   }
 }
 
-/// Amber hero: day score ring + next prayer countdown + left to spend.
+/// Amber hero: day score ring + you vs your best version + left in budget.
 class _Hero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -101,12 +102,7 @@ class _Hero extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 20),
-          Expanded(
-            child: Pressable(
-              onTap: () => Nav.goTo(context, Section.prayer),
-              child: const NextPrayerBody(onAccent: true, big: false),
-            ),
-          ),
+          const Expanded(child: RaceCard(onAccent: true)),
         ]),
         const SizedBox(height: 14),
         Pressable(
@@ -141,9 +137,9 @@ class _StatChips extends StatelessWidget {
     final items = <(IconData, String, String, Section)>[
       (Icons.check_circle_outline_rounded, '${tasks.where((x) => x.isDoneOn(day)).length}/${tasks.length}', t('nav.tasks'), Section.tasks),
       (Icons.local_fire_department_rounded, '$hd/$hu', t('nav.habits'), Section.habits),
-      (Icons.mosque_outlined, '$pd/5', t('nav.prayer'), Section.prayer),
       (Icons.fitness_center_rounded, '$wk/4', t('nav.training'), Section.training),
       (Icons.bolt_rounded, '$streak', t('overview.streak'), Section.habits),
+      (Icons.mosque_outlined, '$pd/5', t('nav.prayer'), Section.prayer),
     ];
     return SizedBox(
       height: 76,

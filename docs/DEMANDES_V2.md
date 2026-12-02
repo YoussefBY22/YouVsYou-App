@@ -3,7 +3,7 @@
 Statut : [ ] à faire · [x] fait et vérifié · [~] partiel (voir note)
 
 ## Général
-- [ ] G1 Logo fourni partout (icône, écran de verrouillage, interface), fond noir
+- [x] G1 Logo fourni partout (icône, écran de verrouillage, interface), fond noir
 - [x] G2 La barre du bas ne doit plus masquer les feuilles d'ajout/édition (bouton Enregistrer)
 - [x] G3 La notification « supprimé » disparaît seule après ~3 s
 - [~] G4 La plupart des blocs sont cliquables : fenêtre de détail, fermeture en touchant derrière ou par la croix
@@ -33,11 +33,11 @@ Statut : [ ] à faire · [x] fait et vérifié · [~] partiel (voir note)
 - [~] P3 Dictée : reprendre après une pause sans effacer
 - [~] P4 Dictée en français (bascule EN/FR conservée)
 ## Accueil, widgets, travail, idéal, prière
-- [ ] W1 Aucun widget de prière ; widget Habitudes ouvre Habitudes ; nouveaux widgets (projets…)
-- [ ] V1 Rubrique « Travail » : statut (sans emploi / employé), engagements ; ne plus supposer 9 h-17 h
-- [ ] V2 Le « toi idéal » avance chaque jour à partir des objectifs réels
-- [ ] R1 Prière en retrait ; notifications désactivées par défaut
-- [ ] R2 Suivi : à l'heure, mosquée, surérogatoires, lieu, heure ; Mawaqit facultatif
+- [x] W1 Aucun widget de prière ; widget Habitudes ouvre Habitudes ; nouveaux widgets (projets…)
+- [x] V1 Rubrique « Travail » : statut (sans emploi / employé), engagements ; ne plus supposer 9 h-17 h
+- [x] V2 Le « toi idéal » avance chaque jour à partir des objectifs réels
+- [x] R1 Prière en retrait ; notifications désactivées par défaut
+- [x] R2 Suivi : à l'heure, mosquée, surérogatoires, lieu, heure ; Mawaqit facultatif
 ## Ensuite
 - [ ] X1 Tester comme utilisateur et corriger tout ce qui est trouvé en plus
 - [ ] X2 Tutoriel (voir PLAN_TUTORIEL.md), explique l'XP, récompense en XP à la fin

@@ -171,13 +171,20 @@ class _PrayerMonthGridState extends State<PrayerMonthGrid> {
               for (var d = 1; d <= n; d++)
                 SizedBox(
                   width: cell,
+                  height: 14,
                   child: Pressable(
                     scale: 0.9,
                     onTap: DateTime(_month.year, _month.month, d).isAfter(t0) ? null : () => showDayMarks(context, DateTime(_month.year, _month.month, d)),
-                    child: Text(
-                      showAll || d == 1 || d % 5 == 0 ? '$d' : '',
-                      textAlign: TextAlign.center,
-                      style: NzText.tiny.copyWith(fontSize: 9.5, color: isCurrent && d == t0.day ? c.accent : c.textFaint),
+                    // two-digit days are wider than a cell on a phone: let them overflow, centred
+                    child: OverflowBox(
+                      maxWidth: 24,
+                      child: Text(
+                        showAll || d == 1 || d % 5 == 0 ? '$d' : '',
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        softWrap: false,
+                        style: NzText.tiny.copyWith(fontSize: 9.5, color: isCurrent && d == t0.day ? c.accent : c.textFaint),
+                      ),
                     ),
                   ),
                 ),

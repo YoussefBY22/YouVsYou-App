@@ -857,6 +857,18 @@ enum Salah { fajr, dhuhr, asr, maghrib, isha }
 
 enum PrayerMark { none, onTime, late, missed, jamaah, qada }
 
+/// Voluntary prayers that can be ticked each day (key, rak'ahs).
+const nawafilKinds = <(String, int)>[
+  ('fajrSunnah', 2),
+  ('duha', 2),
+  ('dhuhrBefore', 4),
+  ('dhuhrAfter', 2),
+  ('maghribAfter', 2),
+  ('ishaAfter', 2),
+  ('witr', 1),
+  ('qiyam', 2),
+];
+
 /// One record per day. id = 'prayer-yyyy-MM-dd'.
 class PrayerDay {
   final String id;
@@ -864,11 +876,17 @@ class PrayerDay {
   Map<Salah, PrayerMark> marks;
   /// Where each prayer was performed: 'mosque' | 'home' | 'work' | 'other' | any custom label.
   Map<Salah, String> places;
+  /// When each prayer was actually prayed ("HH:mm"), recorded when it is marked.
+  Map<Salah, String> times;
+  /// Voluntary prayers done that day (keys of [nawafilKinds]).
+  Set<String> nawafil;
 
-  PrayerDay({required this.day, Map<Salah, PrayerMark>? marks, Map<Salah, String>? places})
+  PrayerDay({required this.day, Map<Salah, PrayerMark>? marks, Map<Salah, String>? places, Map<Salah, String>? times, Set<String>? nawafil})
       : id = 'prayer-$day',
         marks = marks ?? {},
-        places = places ?? {};
+        places = places ?? {},
+        times = times ?? {},
+        nawafil = nawafil ?? {};
 
   String? place(Salah s) => places[s];
   int get mosqueCount => Salah.values.where((s) => prayed(s) && (places[s] == 'mosque' || mark(s) == PrayerMark.jamaah)).length;
@@ -888,6 +906,11 @@ class PrayerDay {
           for (final s in Salah.values)
             if (j['${s.name}_at'] != null) s: j['${s.name}_at'] as String,
         },
+        times: {
+          for (final s in Salah.values)
+            if (j['${s.name}_t'] != null) s: j['${s.name}_t'] as String,
+        },
+        nawafil: jStr(j['nawafil']).split(',').where((x) => x.isNotEmpty).toSet(),
       );
 
   Map<String, dynamic> toJson() => {
@@ -895,6 +918,8 @@ class PrayerDay {
         'day': day,
         for (final e in marks.entries) e.key.name: e.value.name,
         for (final e in places.entries) '${e.key.name}_at': e.value,
+        for (final e in times.entries) '${e.key.name}_t': e.value,
+        if (nawafil.isNotEmpty) 'nawafil': nawafil.join(','),
       };
 }
 

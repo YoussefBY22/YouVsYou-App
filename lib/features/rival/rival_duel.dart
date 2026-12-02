@@ -4,6 +4,7 @@ import '../../ui/kit/kit.dart';
 import 'ideal_day.dart';
 import 'rival_metrics.dart';
 import 'rival_widgets.dart';
+import 'race_card.dart';
 
 /// Tab 1 — today's duel: YOU vs IDEAL.
 class DuelTab extends StatelessWidget {
@@ -32,6 +33,8 @@ class DuelTab extends StatelessWidget {
 
     final main = [
       FadeIn(child: DuelHero(match: d.match, met: d.metCount, total: d.counted.length, wide: wide)),
+      const SizedBox(height: 12),
+      const FadeIn(child: RaceCard()),
       const SizedBox(height: 12),
       FadeIn(index: 1, child: const LiveLine()),
       const SizedBox(height: 12),

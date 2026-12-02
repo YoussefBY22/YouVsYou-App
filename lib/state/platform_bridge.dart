@@ -216,6 +216,20 @@ class PlatformBridge {
       leftThisMonth: app.settings.monthlyBudget - spentPeriod,
       currency: app.settings.currency,
       streak: perfectDayStreak(app.habits.all),
+      projects: [
+        for (final p in (app.projects.all.where((p) => !p.archived && p.status != ProjectStatus.done).toList()
+              ..sort((a, b) => projectProgress(b, app.tasks.all).compareTo(projectProgress(a, app.tasks.all))))
+            .take(4))
+          {
+            'name': p.name,
+            'pct': (projectProgress(p, app.tasks.all) * 100).round(),
+            'next': (app.tasks.all.where((x) => x.projectId == p.id && !x.isClosed && app.blockersOf(x).isEmpty).toList()
+                      ..sort((a, b) => (a.due ?? DateTime(9999)).compareTo(b.due ?? DateTime(9999))))
+                    .firstOrNull
+                    ?.title ??
+                '',
+          },
+      ],
     );
   }
 

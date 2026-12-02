@@ -88,6 +88,7 @@ const coreStrings = <String, Map<String, String>>{
     'prayer.maghrib': 'Maghrib',
     'prayer.isha': 'Isha',
     'prayer.jumuah': "Jumu'ah",
+    'nav.work': 'Work',
   },
   'fr': {
     'app.tagline': 'Toi aujourd’hui contre ta meilleure version.',
@@ -165,5 +166,6 @@ const coreStrings = <String, Map<String, String>>{
     'greet.morning': 'Bonjour',
     'greet.afternoon': 'Bon après-midi',
     'greet.evening': 'Bonsoir',
+    'nav.work': 'Travail',
   },
 };

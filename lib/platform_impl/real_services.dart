@@ -224,10 +224,9 @@ class RealPlatformServices extends PlatformServices {
   // ───────────── home widgets (Android) ─────────────
   static const _widgetProviders = [
     'com.seif.nizam.widgets.TodayTasksWidget',
-    'com.seif.nizam.widgets.NextPrayerWidget',
     'com.seif.nizam.widgets.DayRingWidget',
     'com.seif.nizam.widgets.BudgetWidget',
-    'com.seif.nizam.widgets.PrayerDayWidget',
+    'com.seif.nizam.widgets.ProjectsWidget',
   ];
 
   bool _widgetClicksReady = false;
@@ -251,9 +250,7 @@ class RealPlatformServices extends PlatformServices {
       await HomeWidget.saveWidgetData<String>('tasks_json', jsonEncode(p.todayTasks.take(8).toList()));
       await HomeWidget.saveWidgetData<int>('tasks_done', p.tasksDone);
       await HomeWidget.saveWidgetData<int>('tasks_total', p.tasksTotal);
-      await HomeWidget.saveWidgetData<String>('prayer_name', p.nextPrayerName);
-      await HomeWidget.saveWidgetData<String>('prayer_at_ms', '${p.nextPrayerAt?.millisecondsSinceEpoch ?? 0}');
-      await HomeWidget.saveWidgetData<String>('prayer_times_json', jsonEncode(p.prayerTimes));
+      await HomeWidget.saveWidgetData<String>('projects_json', jsonEncode(p.projects));
       await HomeWidget.saveWidgetData<int>('habits_done', p.habitsDone);
       await HomeWidget.saveWidgetData<int>('habits_total', p.habitsTotal);
       await HomeWidget.saveWidgetData<String>('spent_today', p.spentToday.toStringAsFixed(1));

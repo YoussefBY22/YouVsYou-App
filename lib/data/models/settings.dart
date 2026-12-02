@@ -14,8 +14,10 @@ class AppSettings {
   double monthlyBudget;
   int monthStartDay; // salary day: budget month starts on this day (1..28)
 
-  // 9-to-5
-  bool workEnabled;
+  // Work (Work section)
+  String workStatus; // '' (not set) | 'unemployed' | 'employed' | 'student' | 'freelance'
+  List<String> commitments; // 'id|title|1,3,5|HH:mm|HH:mm'
+  bool workEnabled; // fixed hours below are used (calendar, ideal day)
   String workStart; // HH:mm
   String workEnd;
   List<int> workDays;
@@ -26,6 +28,7 @@ class AppSettings {
   double lng;
   List<int> prayerOffsets; // minutes, [fajr, sunrise, dhuhr, asr, maghrib, isha]
   bool prayerNotify;
+  String mawaqitUrl; // optional link to the user's mosque on mawaqit.net
   int prayerPreNotifyMin; // reminder before end of prayer window
   int qadaBalance; // missed prayers still to make up
 
@@ -60,7 +63,9 @@ class AppSettings {
     this.name = 'Seif',
     this.monthlyBudget = 1200,
     this.monthStartDay = 1,
-    this.workEnabled = true,
+    this.workStatus = '',
+    List<String>? commitments,
+    this.workEnabled = false,
     this.workStart = '09:00',
     this.workEnd = '17:00',
     List<int>? workDays,
@@ -68,7 +73,8 @@ class AppSettings {
     this.lat = 36.8065,
     this.lng = 10.1815,
     List<int>? prayerOffsets,
-    this.prayerNotify = true,
+    this.prayerNotify = false,
+    this.mawaqitUrl = '',
     this.prayerPreNotifyMin = 20,
     this.qadaBalance = 0,
     this.dailyDigest = true,
@@ -85,7 +91,8 @@ class AppSettings {
     this.idealFocus = 'business',
   })  : workDays = workDays ?? [1, 2, 3, 4, 5],
         prayerOffsets = prayerOffsets ?? [0, 0, 0, 0, 0, 0],
-        prayerPlaces = prayerPlaces ?? [];
+        prayerPlaces = prayerPlaces ?? [],
+        commitments = commitments ?? [];
 
   factory AppSettings.fromJson(Map<String, dynamic> j) => AppSettings(
         theme: jStr(j['theme'], 'dark'),
@@ -98,7 +105,9 @@ class AppSettings {
         name: jStr(j['name'], 'Seif'),
         monthlyBudget: jNum(j['monthlyBudget'], 1200),
         monthStartDay: jInt(j['monthStartDay'], 1),
-        workEnabled: jBool(j['workEnabled'], true),
+        workStatus: jStr(j['workStatus']),
+        commitments: j['commitments'] == null ? null : jStrList(j['commitments']),
+        workEnabled: j['workStatus'] == null ? false : jBool(j['workEnabled']),
         workStart: jStr(j['workStart'], '09:00'),
         workEnd: jStr(j['workEnd'], '17:00'),
         workDays: j['workDays'] == null ? null : jIntList(j['workDays']),
@@ -106,7 +115,9 @@ class AppSettings {
         lat: jNum(j['lat'], 36.8065),
         lng: jNum(j['lng'], 10.1815),
         prayerOffsets: j['prayerOffsets'] == null ? null : jIntList(j['prayerOffsets']),
-        prayerNotify: jBool(j['prayerNotify'], true),
+        // settings saved before the Work section existed: prayer reminders become opt-in
+        prayerNotify: j['workStatus'] == null ? false : jBool(j['prayerNotify']),
+        mawaqitUrl: jStr(j['mawaqitUrl']),
         prayerPreNotifyMin: jInt(j['prayerPreNotifyMin'], 20),
         qadaBalance: jInt(j['qadaBalance']),
         dailyDigest: jBool(j['dailyDigest'], true),
@@ -135,6 +146,8 @@ class AppSettings {
         'name': name,
         'monthlyBudget': monthlyBudget,
         'monthStartDay': monthStartDay,
+        'workStatus': workStatus,
+        'commitments': commitments,
         'workEnabled': workEnabled,
         'workStart': workStart,
         'workEnd': workEnd,
@@ -144,6 +157,7 @@ class AppSettings {
         'lng': lng,
         'prayerOffsets': prayerOffsets,
         'prayerNotify': prayerNotify,
+        'mawaqitUrl': mawaqitUrl,
         'prayerPreNotifyMin': prayerPreNotifyMin,
         'qadaBalance': qadaBalance,
         'dailyDigest': dailyDigest,

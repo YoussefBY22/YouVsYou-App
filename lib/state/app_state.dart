@@ -235,8 +235,12 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     final before = p.mark(s);
     if (m == PrayerMark.none) {
       p.marks.remove(s);
+      p.times.remove(s);
     } else {
       p.marks[s] = m;
+      final now = DateTime.now();
+      if (p.prayed(s) && _inWindow(d, s, now) && !p.times.containsKey(s)) p.times[s] = hm(now);
+      if (!p.prayed(s)) p.times.remove(s);
     }
     // qada balance: a "missed" adds a debt; making it up later reduces it
     if (m == PrayerMark.missed && before != PrayerMark.missed) settings.qadaBalance++;
@@ -254,7 +258,38 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     } else {
       p.places[s] = place;
       if (!p.prayed(s)) p.marks[s] = place == 'mosque' ? PrayerMark.jamaah : PrayerMark.onTime;
+      final now = DateTime.now();
+      if (_inWindow(d, s, now) && !p.times.containsKey(s)) p.times[s] = hm(now);
     }
+    prayers.save(p);
+  }
+
+  /// True while [now] is inside the window of prayer [s] of day [d] (so "now" is when it was prayed).
+  bool _inWindow(DateTime d, Salah s, DateTime now) {
+    if (!sameDay(d, now)) return false;
+    final times = prayerCalc.compute(d);
+    final slot = PrayerSlot.values.byName(s.name);
+    if (now.isBefore(times[slot])) return false;
+    final next = switch (s) {
+      Salah.fajr => PrayerSlot.sunrise,
+      Salah.dhuhr => PrayerSlot.asr,
+      Salah.asr => PrayerSlot.maghrib,
+      Salah.maghrib => PrayerSlot.isha,
+      Salah.isha => null,
+    };
+    return next == null || now.isBefore(times[next]);
+  }
+
+  /// Change the time a prayer was prayed ("HH:mm"), or forget it (null).
+  void setPrayerTime(DateTime d, Salah s, String? time) {
+    final p = prayerDay(d);
+    time == null ? p.times.remove(s) : p.times[s] = time;
+    prayers.save(p);
+  }
+
+  void toggleNafl(DateTime d, String key) {
+    final p = prayerDay(d);
+    p.nawafil.contains(key) ? p.nawafil.remove(key) : p.nawafil.add(key);
     prayers.save(p);
   }
 

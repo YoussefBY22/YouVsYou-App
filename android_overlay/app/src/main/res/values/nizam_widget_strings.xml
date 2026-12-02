@@ -2,12 +2,12 @@
 <resources>
     <string name="widget_today">Today</string>
     <string name="widget_no_tasks">Nothing planned — enjoy.</string>
-    <string name="widget_next_prayer">Next prayer</string>
     <string name="widget_left">Left this month</string>
     <string name="widget_add_expense">+ Spend</string>
     <string name="widget_desc_tasks">Today\'s tasks</string>
-    <string name="widget_desc_prayer">Next prayer countdown</string>
-    <string name="widget_desc_prayer_day">Prayer times of the day</string>
-    <string name="widget_desc_ring">Daily progress ring</string>
+    <string name="widget_projects">Projects</string>
+    <string name="widget_no_projects">No active project</string>
+    <string name="widget_desc_projects">Projects and next step</string>
+    <string name="widget_desc_ring">Habits and tasks of the day</string>
     <string name="widget_desc_budget">Budget and quick sleep</string>
 </resources>

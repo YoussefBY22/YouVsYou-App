@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 /// App sections (sidebar on desktop, tabs/menu on mobile).
-enum Section { overview, rival, tasks, projects, calendar, habits, goals, training, prayer, budget, sleep, settings }
+enum Section { overview, rival, tasks, projects, calendar, habits, goals, training, prayer, budget, sleep, settings, work }
 
 extension SectionInfo on Section {
   String get labelKey => 'nav.$name';
@@ -18,6 +18,7 @@ extension SectionInfo on Section {
         Section.budget => Icons.account_balance_wallet_outlined,
         Section.sleep => Icons.bedtime_outlined,
         Section.settings => Icons.settings_outlined,
+        Section.work => Icons.work_outline_rounded,
       };
 }
 
