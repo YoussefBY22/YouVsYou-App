@@ -17,7 +17,7 @@ class TutorialOverlay extends StatefulWidget {
 class _TutorialOverlayState extends State<TutorialOverlay> with SingleTickerProviderStateMixin {
   late final AnimationController _pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 1400));
   final ctl = TutorialController.instance;
-  TStep? _scrolledFor;
+  BuildContext? _scrolledFor;
 
   @override
   void initState() {
@@ -26,6 +26,8 @@ class _TutorialOverlayState extends State<TutorialOverlay> with SingleTickerProv
   }
 
   void _changed() {
+    // a new step (or the same step in a new run) may need its own scroll
+    _scrolledFor = null;
     final on = ctl.active || ctl.finishedXp != null;
     if (on && !_pulse.isAnimating) _pulse.repeat();
     if (!on) _pulse.stop();
@@ -54,8 +56,9 @@ class _TutorialOverlayState extends State<TutorialOverlay> with SingleTickerProv
         }
         final size = MediaQuery.sizeOf(context);
         // a target below (or above) the screen: scroll it into view once for this step
-        if (hit != null && _scrolledFor != s && (hit.rect.bottom > size.height - 90 || hit.rect.top < 0)) {
-          _scrolledFor = s;
+        // (keyed by the target found: a fallback target may show up first, the precise one a frame later)
+        if (hit != null && _scrolledFor != hit.context && (hit.rect.bottom > size.height - 90 || hit.rect.top < 0)) {
+          _scrolledFor = hit.context;
           final target = hit.context;
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (target.mounted) Scrollable.ensureVisible(target, alignment: 0.25, duration: const Duration(milliseconds: 350), curve: Curves.easeOutCubic);
