@@ -1,3 +1,4 @@
+import '../tutorial/tutorial_target.dart';
 import '../../ui/kit/kit.dart';
 import 'prayer_logic.dart';
 import 'prayer_hero.dart';
@@ -30,9 +31,9 @@ class PrayerMobileView extends StatelessWidget {
       MobileHeader(title: t('nav.prayer'), subtitle: _subtitle(app, st)),
       const FadeIn(child: PrayerHero()),
       const SizedBox(height: Nz.s4),
-      FadeIn(index: 1, child: Panel(title: t('prayer.today'), child: const PrayerTodayList())),
+      FadeIn(index: 1, child: TutorialTarget(id: 'prayer.today', child: Panel(title: t('prayer.today'), child: const PrayerTodayList()))),
       const SizedBox(height: Nz.s4),
-      const FadeIn(index: 2, child: NawafilCard()),
+      const FadeIn(index: 2, child: TutorialTarget(id: 'prayer.nawafil', child: NawafilCard())),
       const SizedBox(height: Nz.s4),
       FadeIn(index: 2, child: PrayerKpis(stats: st)),
       const SizedBox(height: Nz.s4),
@@ -68,9 +69,9 @@ class PrayerDesktopView extends StatelessWidget {
           child: Column(children: [
             const FadeIn(child: PrayerHero()),
             const SizedBox(height: Nz.s4),
-            FadeIn(index: 1, child: Panel(title: t('prayer.today'), child: const PrayerTodayList())),
+            FadeIn(index: 1, child: TutorialTarget(id: 'prayer.today', child: Panel(title: t('prayer.today'), child: const PrayerTodayList()))),
             const SizedBox(height: Nz.s4),
-            const NawafilCard(),
+            const TutorialTarget(id: 'prayer.nawafil', child: NawafilCard()),
           ]),
         ),
         const SizedBox(width: Nz.s4),

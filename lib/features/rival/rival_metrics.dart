@@ -37,6 +37,12 @@ void ensureIdealSeeded(AppState app) {
 
 /// User-visible standards sorted by order (hidden config records excluded).
 List<IdealStandard> standardsOf(AppState app) {
+  // not seeded yet (the Rival page was never opened): read the same defaults it will save,
+  // so the race and the duel give the same numbers before and after that first visit
+  if (app.ideal.isEmpty) {
+    final s = app.settings;
+    return defaultStandards(wakeMin: parseHm(s.idealWake, 300), sleepTargetMin: s.sleepTargetMin);
+  }
   final l = app.ideal.all.where((s) => !s.metric.startsWith('config:')).toList();
   l.sort((a, b) => a.order.compareTo(b.order));
   return l;

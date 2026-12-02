@@ -1,3 +1,4 @@
+import '../../../features/tutorial/tutorial_target.dart';
 import '../../../ui/kit/kit.dart';
 import '../budget_logic.dart';
 import 'common.dart';
@@ -47,7 +48,7 @@ class RangeListener extends StatelessWidget {
 class RangeBar extends StatelessWidget {
   const RangeBar({super.key});
   @override
-  Widget build(BuildContext context) => RangeListener(builder: (context, _) => _bar(context));
+  Widget build(BuildContext context) => TutorialTarget(id: 'budget.range', child: RangeListener(builder: (context, _) => _bar(context)));
 
   Widget _bar(BuildContext context) {
     final c = NzColors.of(context);

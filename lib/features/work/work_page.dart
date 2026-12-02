@@ -1,3 +1,4 @@
+import '../../features/tutorial/tutorial_target.dart';
 import '../../ui/kit/kit.dart';
 import '../settings/settings_widgets.dart' show TimeChip, SettingRow;
 import 'work_logic.dart';
@@ -31,13 +32,14 @@ String _subtitle(AppState app) {
 List<Widget> _body(BuildContext context) {
   final s = context.app.settings;
   return [
-    const FadeIn(child: _StatusPanel()),
+    const FadeIn(child: TutorialTarget(id: 'work.status', child: _StatusPanel())),
     if (s.workStatus.isNotEmpty) ...[
       const SizedBox(height: Nz.s4),
       const FadeIn(index: 1, child: _HoursPanel()),
-      const SizedBox(height: Nz.s4),
-      const FadeIn(index: 2, child: _CommitmentsPanel()),
     ],
+    // commitments exist whatever the situation (job search, classes, volunteering…)
+    const SizedBox(height: Nz.s4),
+    const FadeIn(index: 2, child: TutorialTarget(id: 'work.commitments', child: _CommitmentsPanel())),
   ];
 }
 

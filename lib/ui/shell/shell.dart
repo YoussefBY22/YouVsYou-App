@@ -1,3 +1,6 @@
+import '../../features/tutorial/tutorial_controller.dart';
+import '../../features/tutorial/tutorial_target.dart';
+import '../../features/tutorial/tutorial_ui.dart';
 import 'dart:async';
 
 import '../../data/sync/sync_engine.dart';
@@ -51,6 +54,15 @@ class _AppShellState extends State<AppShell> {
   void initState() {
     super.initState();
     // widget / notification deep links: "open:prayer", "open:tasks"…
+    TutorialController.instance.go = _go;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final app = context.appRead;
+      if (!app.settings.tutorialPrompted) {
+        app.updateSettings((s) => s.tutorialPrompted = true);
+        showTutorialWelcome(context);
+      }
+    });
     _actions = context.appRead.platform.actions.listen((a) {
       if (a.startsWith('open:')) {
         final name = a.substring(5);
@@ -137,7 +149,7 @@ class _DesktopFrame extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            _Sidebar(section: section, onGo: onGo),
+            TutorialTarget(id: 'side.nav', child: _Sidebar(section: section, onGo: onGo)),
             const SizedBox(width: 12),
             Expanded(
               child: Column(children: [
@@ -335,7 +347,7 @@ class _TopBar extends StatelessWidget {
       child: Row(children: [
         // search
         Expanded(
-          child: Align(
+          child: TutorialTarget(id: 'top.search', child: Align(
             alignment: Alignment.centerLeft,
             child: Pressable(
               scale: 0.99,
@@ -357,7 +369,7 @@ class _TopBar extends StatelessWidget {
                 ]),
               ),
             ),
-          ),
+          )),
         ),
         // date
         Container(
@@ -371,9 +383,9 @@ class _TopBar extends StatelessWidget {
           ]),
         ),
         const SizedBox(width: 8),
-        NzButton(label: t('common.new'), icon: Icons.add_rounded, kind: BtnKind.ghost, small: true, onTap: () => showQuickAdd(context)),
+        TutorialTarget(id: 'top.new', child: NzButton(label: t('common.new'), icon: Icons.add_rounded, kind: BtnKind.ghost, small: true, onTap: () => showQuickAdd(context))),
         const SizedBox(width: 8),
-        const SyncDot(),
+        const TutorialTarget(id: 'top.sync', child: SyncDot()),
         const SizedBox(width: 6),
         NzIconButton(
           icon: c.isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
@@ -384,7 +396,7 @@ class _TopBar extends StatelessWidget {
         Pressable(
           onTap: () => Nav.goTo(context, Section.settings),
           child: Row(children: [
-            ProgressRing(
+            TutorialTarget(id: 'top.avatar', circle: true, child: ProgressRing(
               value: lv.progress,
               size: 36,
               stroke: 2.5,
@@ -393,7 +405,7 @@ class _TopBar extends StatelessWidget {
                 backgroundColor: c.accent,
                 child: Text(app.settings.name.isEmpty ? 'N' : app.settings.name.substring(0, 1).toUpperCase(), style: NzText.smallStrong.copyWith(color: Colors.black)),
               ),
-            ),
+            )),
             const SizedBox(width: 8),
             Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(app.settings.name, style: NzText.smallStrong.copyWith(color: c.text)),
@@ -467,11 +479,14 @@ class _MobileFrame extends StatelessWidget {
               boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: c.isDark ? 0.5 : 0.08), blurRadius: 24, offset: const Offset(0, 8))],
             ),
             child: Row(children: [
-              _MobTab(icon: Section.overview.icon, label: t('nav.home'), active: section == Section.overview, onTap: () => onGo(Section.overview)),
-              _MobTab(icon: Section.tasks.icon, label: t('nav.tasks'), active: section == Section.tasks, onTap: () => onGo(Section.tasks)),
+              _MobTab(icon: Section.overview.icon, label: t('nav.home'), active: section == Section.overview, onTap: () => onGo(Section.overview), tid: 'nav.home'),
+              _MobTab(icon: Section.tasks.icon, label: t('nav.tasks'), active: section == Section.tasks, onTap: () => onGo(Section.tasks), tid: 'nav.tasks'),
               Expanded(
                 child: Center(
-                  child: Pressable(
+                  child: TutorialTarget(
+                    id: 'nav.add',
+                    circle: true,
+                    child: Pressable(
                     scale: 0.9,
                     onTap: () => showQuickAdd(context),
                     child: Container(
@@ -485,10 +500,11 @@ class _MobileFrame extends StatelessWidget {
                       child: const Icon(Icons.add_rounded, color: Colors.black, size: 28),
                     ),
                   ),
+                  ),
                 ),
               ),
-              _MobTab(icon: Section.budget.icon, label: t('nav.budget'), active: section == Section.budget, onTap: () => onGo(Section.budget)),
-              _MobTab(icon: inMenu ? section.icon : Icons.apps_rounded, label: inMenu ? t(section.labelKey) : t('nav.menu'), active: inMenu, onTap: () => _openMenu(context)),
+              _MobTab(icon: Section.budget.icon, label: t('nav.budget'), active: section == Section.budget, onTap: () => onGo(Section.budget), tid: 'nav.budget'),
+              _MobTab(icon: inMenu ? section.icon : Icons.apps_rounded, label: inMenu ? t(section.labelKey) : t('nav.menu'), active: inMenu, onTap: () => _openMenu(context), tid: 'nav.menu'),
             ]),
           ),
         ),
@@ -542,12 +558,15 @@ class _MobTab extends StatelessWidget {
   final String label;
   final bool active;
   final VoidCallback onTap;
-  const _MobTab({required this.icon, required this.label, required this.active, required this.onTap});
+  final String tid;
+  const _MobTab({required this.icon, required this.label, required this.active, required this.onTap, required this.tid});
   @override
   Widget build(BuildContext context) {
     final c = NzColors.of(context);
     return Expanded(
-      child: Pressable(
+      child: TutorialTarget(
+        id: tid,
+        child: Pressable(
         scale: 0.9,
         onTap: onTap,
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -561,6 +580,7 @@ class _MobTab extends StatelessWidget {
           const SizedBox(height: 3),
           Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: NzText.tiny.copyWith(fontSize: 10, color: active ? c.text : c.textMuted)),
         ]),
+      ),
       ),
     );
   }

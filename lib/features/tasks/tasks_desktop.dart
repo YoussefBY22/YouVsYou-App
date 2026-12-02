@@ -1,3 +1,4 @@
+import '../../features/tutorial/tutorial_target.dart';
 import '../../ui/kit/kit.dart';
 import 'board_column.dart';
 import 'task_editor.dart';
@@ -36,10 +37,10 @@ class _TasksDesktopViewState extends State<TasksDesktopView> {
       PageTitle(
         title: t('nav.tasks'),
         subtitle: t('tasks.subtitle', {'n': open.length, 'p': projCount}),
-        actions: [NzButton(label: t('tasks.new'), icon: Icons.add_rounded, onTap: () => showTaskEditor(context))],
+        actions: [TutorialTarget(id: 'tasks.add', child: NzButton(label: t('tasks.new'), icon: Icons.add_rounded, onTap: () => showTaskEditor(context)))],
       ),
       const SizedBox(height: Nz.s4),
-      SlidingTabs(tabs: [t('tasks.tab.board'), t('tasks.tab.all'), t('tasks.tab.myday')], index: _tab, underline: true, onChanged: (i) => setState(() => _tab = i)),
+      TutorialTarget(id: 'tasks.tabs', child: SlidingTabs(tabs: [t('tasks.tab.board'), t('tasks.tab.all'), t('tasks.tab.myday')], index: _tab, underline: true, onChanged: (i) => setState(() => _tab = i))),
       const SizedBox(height: Nz.s4),
       if (_tab != 2)
         Padding(

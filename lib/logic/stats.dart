@@ -253,8 +253,9 @@ XpBreakdown computeXp({
   required List<WorkoutSession> workouts,
   required List<SleepLog> sleep,
   int sleepTargetMin = 450,
+  int bonus = 0,
 }) {
-  var xp = 0;
+  var xp = bonus;
   for (final h in habits) {
     for (final v in h.log.values) {
       xp += (v >= h.target ? 10 : 0);

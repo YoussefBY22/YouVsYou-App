@@ -158,6 +158,8 @@ const settingsStrings = <String, Map<String, String>>{
     'settings.creditsBody': 'Fonts: Outfit and JetBrains Mono, licensed under the SIL Open Font License 1.1.',
     'settings.prayerPlaces': 'Prayer places',
     'settings.prayerPlacesHint': 'Custom places shown next to Mosque, Home, Work and Other.',
+    'settings.cat.tutorial': 'Tutorial',
+    'settings.cat.tutorial.sub': 'Tour of the app, XP rewards',
   },
   'fr': {
     'settings.subtitle': 'Tout sur {name}, l’application et tes données',
@@ -305,5 +307,7 @@ const settingsStrings = <String, Map<String, String>>{
     'settings.creditsBody': 'Polices : Outfit et JetBrains Mono, sous licence SIL Open Font License 1.1.',
     'settings.prayerPlaces': 'Lieux de prière',
     'settings.prayerPlacesHint': 'Lieux perso affichés à côté de Mosquée, Maison, Travail et Autre.',
+    'settings.cat.tutorial': 'Tutoriel',
+    'settings.cat.tutorial.sub': 'Tour de l\'app, récompenses en XP',
   },
 };

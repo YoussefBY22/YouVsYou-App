@@ -488,6 +488,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
         workouts: workouts.all,
         sleep: sleep.all,
         sleepTargetMin: settings.sleepTargetMin,
+        bonus: settings.bonusXp,
       );
 
   // ───────────────────────── data management ─────────────────────────

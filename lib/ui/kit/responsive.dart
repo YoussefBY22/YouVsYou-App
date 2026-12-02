@@ -20,6 +20,8 @@ class Responsive extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AnimatedSwitcher(
         duration: const Duration(milliseconds: 250),
+        // fill the page: the default layout centres, which floated short pages mid-screen
+        layoutBuilder: (current, previous) => Stack(fit: StackFit.expand, children: [...previous, if (current != null) current]),
         child: isDesktopLayout(context)
             ? KeyedSubtree(key: const ValueKey('d'), child: desktop(context))
             : KeyedSubtree(key: const ValueKey('m'), child: mobile(context)),
@@ -34,7 +36,8 @@ class MobileScroll extends StatelessWidget {
   const MobileScroll({super.key, required this.children, this.padding = const EdgeInsets.fromLTRB(16, 8, 16, 120), this.onRefresh});
   @override
   Widget build(BuildContext context) {
-    final list = ListView(padding: padding, physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()), children: children);
+    // pages are short: building a bit past the screen lets the tutorial find (and scroll to) lower cards
+    final list = ListView(padding: padding, cacheExtent: 1600, physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()), children: children);
     if (onRefresh == null) return list;
     return RefreshIndicator(onRefresh: onRefresh!, child: list);
   }

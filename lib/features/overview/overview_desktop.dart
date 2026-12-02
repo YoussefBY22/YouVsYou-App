@@ -1,3 +1,4 @@
+import '../tutorial/tutorial_target.dart';
 import '../../ui/kit/kit.dart';
 import 'widgets/overview_cards.dart';
 import '../rival/race_card.dart';
@@ -28,7 +29,7 @@ class OverviewDesktopView extends StatelessWidget {
             const SizedBox(width: Nz.s4),
             Expanded(flex: 4, child: col(const [RaceCard(), UpNextCard(), HabitsTodayCard(), BalanceCard(), SleepCard()], 1)),
             const SizedBox(width: Nz.s4),
-            Expanded(flex: 4, child: col(const [BudgetHero(), TaskStatusCard(), XpCard(), NextPrayerCard()], 2)),
+            Expanded(flex: 4, child: col(const [TutorialTarget(id: 'home.budget', child: BudgetHero()), TaskStatusCard(), XpCard(), NextPrayerCard()], 2)),
           ]);
         }
         return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -39,7 +40,7 @@ class OverviewDesktopView extends StatelessWidget {
           const SizedBox(width: Nz.s4),
           Expanded(
             flex: 4,
-            child: col(const [BudgetHero(), TaskStatusCard(), XpCard(), BalanceCard(), SleepCard(), NextPrayerCard()], 1),
+            child: col(const [TutorialTarget(id: 'home.budget', child: BudgetHero()), TaskStatusCard(), XpCard(), BalanceCard(), SleepCard(), NextPrayerCard()], 1),
           ),
         ]);
       }),

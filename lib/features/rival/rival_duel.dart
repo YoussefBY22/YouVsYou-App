@@ -1,3 +1,4 @@
+import '../../features/tutorial/tutorial_target.dart';
 import 'dart:async';
 
 import '../../ui/kit/kit.dart';
@@ -32,7 +33,7 @@ class DuelTab extends StatelessWidget {
     ];
 
     final main = [
-      FadeIn(child: DuelHero(match: d.match, met: d.metCount, total: d.counted.length, wide: wide)),
+      FadeIn(child: TutorialTarget(id: 'rival.hero', child: DuelHero(match: d.match, met: d.metCount, total: d.counted.length, wide: wide))),
       const SizedBox(height: 12),
       const FadeIn(child: RaceCard()),
       const SizedBox(height: 12),

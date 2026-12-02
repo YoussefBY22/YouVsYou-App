@@ -1,3 +1,4 @@
+import '../tutorial/tutorial_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../../data/models/settings.dart';
@@ -19,6 +20,7 @@ Widget buildSection(SettingsCat cat) => switch (cat) {
       SettingsCat.email => const EmailSection(),
       SettingsCat.ai => const AiSection(),
       SettingsCat.data => const DataSection(),
+      SettingsCat.tutorial => const TutorialSection(),
       SettingsCat.about => const AboutSection(),
     };
 

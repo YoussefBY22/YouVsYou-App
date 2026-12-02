@@ -1,3 +1,4 @@
+import '../../features/tutorial/tutorial_target.dart';
 import '../../ui/kit/kit.dart';
 import 'board_column.dart';
 import 'task_editor.dart';
@@ -30,7 +31,7 @@ class _TasksMobileViewState extends State<TasksMobileView> {
       ),
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-        child: SlidingTabs(tabs: [t('tasks.tab.today'), t('tasks.tab.upcoming'), t('tasks.tab.board'), t('tasks.tab.all')], index: _tab, expand: true, onChanged: (i) => setState(() => _tab = i)),
+        child: TutorialTarget(id: 'tasks.tabs', child: SlidingTabs(tabs: [t('tasks.tab.today'), t('tasks.tab.upcoming'), t('tasks.tab.board'), t('tasks.tab.all')], index: _tab, expand: true, onChanged: (i) => setState(() => _tab = i))),
       ),
       Expanded(
         child: AnimatedSwitcher(
@@ -152,7 +153,7 @@ class _TodayTabState extends State<_TodayTab> {
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 120),
       physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
       children: [
-        NzField(controller: _ctl, hint: t('tasks.quickAddToday'), icon: Icons.add_rounded, onSubmit: _add),
+        TutorialTarget(id: 'tasks.add', child: NzField(controller: _ctl, hint: t('tasks.quickAddToday'), icon: Icons.add_rounded, onSubmit: _add)),
         if (all.isEmpty) Padding(padding: const EdgeInsets.only(top: 24), child: EmptyState(icon: Icons.wb_sunny_outlined, title: t('tasks.dayClear'), body: t('tasks.dayClearBody'))),
         if (overdue.isNotEmpty) ...[SectionLabel(t('tasks.overdue'), count: overdue.length, color: c.danger), _stack(overdue, day)],
         if (scheduled.isNotEmpty) ...[SectionLabel(t('tasks.scheduled'), count: scheduled.length), _stack(scheduled, day)],

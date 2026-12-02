@@ -94,7 +94,7 @@ class SettingsMobileView extends StatelessWidget {
     [SettingsCat.appearance, SettingsCat.security],
     [SettingsCat.work, SettingsCat.prayer, SettingsCat.notifications],
     [SettingsCat.sync, SettingsCat.email, SettingsCat.ai, SettingsCat.data],
-    [SettingsCat.about],
+    [SettingsCat.tutorial, SettingsCat.about],
   ];
 
   @override

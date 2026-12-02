@@ -46,6 +46,11 @@ class AppSettings {
 
   // Gamification
   bool showXp;
+  int bonusXp; // XP that does not come from data (tutorial rewards)
+
+  // Tutorial
+  bool tutorialPrompted; // the welcome offer was shown once
+  List<String> tutorialDone; // finished modules (+ 'all' when the whole tour was done)
 
   // You vs You
   String idealWake; // HH:mm the ideal self wakes up
@@ -86,13 +91,17 @@ class AppSettings {
     this.sleepGoal = '23:30',
     this.sleepTargetMin = 450,
     this.showXp = true,
+    this.bonusXp = 0,
+    this.tutorialPrompted = false,
+    List<String>? tutorialDone,
     this.idealWake = '05:00',
     List<String>? prayerPlaces,
     this.idealFocus = 'business',
   })  : workDays = workDays ?? [1, 2, 3, 4, 5],
         prayerOffsets = prayerOffsets ?? [0, 0, 0, 0, 0, 0],
         prayerPlaces = prayerPlaces ?? [],
-        commitments = commitments ?? [];
+        commitments = commitments ?? [],
+        tutorialDone = tutorialDone ?? [];
 
   factory AppSettings.fromJson(Map<String, dynamic> j) => AppSettings(
         theme: jStr(j['theme'], 'dark'),
@@ -129,6 +138,9 @@ class AppSettings {
         sleepGoal: jStr(j['sleepGoal'], '23:30'),
         sleepTargetMin: jInt(j['sleepTargetMin'], 450),
         showXp: jBool(j['showXp'], true),
+        bonusXp: jInt(j['bonusXp']),
+        tutorialPrompted: jBool(j['tutorialPrompted']),
+        tutorialDone: j['tutorialDone'] == null ? null : jStrList(j['tutorialDone']),
         idealWake: jStr(j['idealWake'], '05:00'),
         prayerPlaces: j['prayerPlaces'] == null ? null : jStrList(j['prayerPlaces']),
         idealFocus: jStr(j['idealFocus'], 'business'),
@@ -169,6 +181,9 @@ class AppSettings {
         'sleepGoal': sleepGoal,
         'sleepTargetMin': sleepTargetMin,
         'showXp': showXp,
+        'bonusXp': bonusXp,
+        'tutorialPrompted': tutorialPrompted,
+        'tutorialDone': tutorialDone,
         'idealWake': idealWake,
         'prayerPlaces': prayerPlaces,
         'idealFocus': idealFocus,

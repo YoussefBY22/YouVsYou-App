@@ -1,3 +1,4 @@
+import '../tutorial/tutorial_target.dart';
 import '../../ui/kit/kit.dart';
 import 'ideal_race.dart';
 
@@ -49,7 +50,7 @@ class RaceCard extends StatelessWidget {
 
     return Pressable(
       onTap: () => showRaceDetail(context),
-      child: onAccent ? body : Panel(child: body),
+      child: onAccent ? body : TutorialTarget(id: 'race.card', child: Panel(child: body)),
     );
   }
 }
