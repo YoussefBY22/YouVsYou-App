@@ -33,11 +33,15 @@ class TutorialController extends ChangeNotifier {
   /// Shown after the last step: XP earned by this run (null = nothing to show).
   int? finishedXp;
 
+  /// True when this run skipped a module whose XP was not earned yet (end text says so).
+  bool skippedUnearned = false;
+
   void start(AppState app, Iterable<String> modules, {required bool desktop}) {
     _app = app;
     _steps = stepsFor(modules, desktop: desktop);
     _index = 0;
     finishedXp = null;
+    skippedUnearned = false;
     app.removeListener(_onApp);
     app.addListener(_onApp);
     _enter();
@@ -89,6 +93,7 @@ class TutorialController extends ChangeNotifier {
   void skipModule() {
     final s = step;
     if (s == null) return;
+    if (!(_app?.settings.tutorialDone.contains(s.module) ?? true)) skippedUnearned = true;
     var i = _index;
     while (i < _steps.length && _steps[i].module == s.module) {
       i++;

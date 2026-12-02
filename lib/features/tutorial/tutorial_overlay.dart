@@ -259,7 +259,10 @@ class _Summary extends StatelessWidget {
             const SizedBox(height: Nz.s3),
             Text(t('tuto.doneTitle'), style: NzText.h2.copyWith(color: c.text), textAlign: TextAlign.center),
             const SizedBox(height: 8),
-            Text(xp > 0 ? t('tuto.doneBody', {'n': xp}) : t('tuto.doneAgain'), style: NzText.small.copyWith(color: c.textMuted), textAlign: TextAlign.center),
+            Text(
+                xp > 0
+                    ? t('tuto.doneBody', {'n': xp})
+                    : (TutorialController.instance.skippedUnearned ? t('tuto.skippedNoXp') : t('tuto.doneAgain')), style: NzText.small.copyWith(color: c.textMuted), textAlign: TextAlign.center),
             const SizedBox(height: Nz.s3),
             Text(t('tuto.xpRules'), style: NzText.tiny.copyWith(color: c.textFaint, height: 1.5), textAlign: TextAlign.center),
             const SizedBox(height: Nz.s4),

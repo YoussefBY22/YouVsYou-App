@@ -2,6 +2,7 @@ import 'dart:async';
 
 import '../../logic/prayer_times.dart';
 import '../../ui/kit/kit.dart';
+import '../tutorial/tutorial_target.dart';
 import 'place_chips.dart';
 import 'prayer_logic.dart';
 
@@ -135,10 +136,12 @@ class _PrayerTodayListState extends State<PrayerTodayList> {
       final ended = !times.windowEnd(slot, tomorrow).isAfter(now);
       final pd = app.prayerDay(day);
       final mark = pd.mark(salah);
+      // the tutorial points at one prayer (the current one, else Fajr), not the whole list
+      final pointed = (cur != null && cur != PrayerSlot.sunrise) ? cur.name == slot.name : salah == Salah.fajr;
       rows.add(FadeIn(
         index: idx,
         offset: 8,
-        child: _PrayerRow(
+        child: TutorialTarget(id: pointed ? 'prayer.row' : 'prayer.row.$idx', child: _PrayerRow(
           day: day,
           salah: salah,
           time: times[slot],
@@ -148,7 +151,7 @@ class _PrayerTodayListState extends State<PrayerTodayList> {
           mark: mark,
           prayedAt: pd.times[salah],
           color: c,
-        ),
+        )),
       ));
     }
     return Column(children: [

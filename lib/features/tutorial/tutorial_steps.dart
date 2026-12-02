@@ -69,7 +69,7 @@ final tutorialSteps = <TStep>[
   const TStep('rival', 'duel', targets: ['rival.hero'], section: Section.rival),
   const TStep('rival', 'race', targets: ['race.card'], section: Section.rival),
   // ── prayer (bonus)
-  const TStep('prayer', 'mark', targets: ['prayer.today'], section: Section.prayer),
+  const TStep('prayer', 'mark', targets: ['prayer.row', 'prayer.today'], section: Section.prayer),
   const TStep('prayer', 'nawafil', targets: ['prayer.nawafil'], section: Section.prayer),
   // ── XP and the reward
   const TStep('xp', 'level', targets: ['home.avatar', 'top.avatar'], section: Section.overview),
