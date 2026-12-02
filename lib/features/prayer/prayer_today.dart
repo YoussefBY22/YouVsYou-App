@@ -2,6 +2,7 @@ import 'dart:async';
 
 import '../../logic/prayer_times.dart';
 import '../../ui/kit/kit.dart';
+import '../tutorial/tutorial_target.dart';
 import 'place_chips.dart';
 import 'prayer_logic.dart';
 
@@ -133,11 +134,14 @@ class _PrayerTodayListState extends State<PrayerTodayList> {
       final salah = Salah.values.firstWhere((s) => s.name == slot.name);
       final started = !times[slot].isAfter(now);
       final ended = !times.windowEnd(slot, tomorrow).isAfter(now);
-      final mark = app.prayerDay(day).mark(salah);
+      final pd = app.prayerDay(day);
+      final mark = pd.mark(salah);
+      // the tutorial points at one prayer (the current one, else Fajr), not the whole list
+      final pointed = (cur != null && cur != PrayerSlot.sunrise) ? cur.name == slot.name : salah == Salah.fajr;
       rows.add(FadeIn(
         index: idx,
         offset: 8,
-        child: _PrayerRow(
+        child: TutorialTarget(id: pointed ? 'prayer.row' : 'prayer.row.$idx', child: _PrayerRow(
           day: day,
           salah: salah,
           time: times[slot],
@@ -145,8 +149,9 @@ class _PrayerTodayListState extends State<PrayerTodayList> {
           ended: ended,
           isCurrent: cur == slot && started,
           mark: mark,
+          prayedAt: pd.times[salah],
           color: c,
-        ),
+        )),
       ));
     }
     return Column(children: [
@@ -187,8 +192,9 @@ class _PrayerRow extends StatelessWidget {
   final DateTime time;
   final bool started, ended, isCurrent;
   final PrayerMark mark;
+  final String? prayedAt;
   final NzColors color;
-  const _PrayerRow({required this.day, required this.salah, required this.time, required this.started, required this.ended, required this.isCurrent, required this.mark, required this.color});
+  const _PrayerRow({required this.day, required this.salah, required this.time, required this.started, required this.ended, required this.isCurrent, required this.mark, required this.color, this.prayedAt});
 
   @override
   Widget build(BuildContext context) {
@@ -227,7 +233,22 @@ class _PrayerRow extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(salahLabel(salah, day), style: NzText.h3.copyWith(color: started ? c.text : c.textMuted)),
               const SizedBox(height: 2),
-              Text(status, style: NzText.tiny.copyWith(color: statusColor)),
+              Row(children: [
+                Text(status, style: NzText.tiny.copyWith(color: statusColor)),
+                if (mark != PrayerMark.none && mark != PrayerMark.missed)
+                  Pressable(
+                    onTap: () async {
+                      final p = (prayedAt ?? hm(DateTime.now())).split(':');
+                      final x = await pickTime(context, initial: TimeOfDay(hour: int.parse(p[0]), minute: int.parse(p[1])));
+                      if (x != null && context.mounted) context.appRead.setPrayerTime(day, salah, '${two(x.hour)}:${two(x.minute)}');
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.only(left: 6),
+                      child: Text(prayedAt == null ? '· ${t('prayer.setTime')}' : '· ${t('prayer.prayedAt', {'t': prayedAt!})}',
+                          style: NzText.tiny.copyWith(color: c.textMuted, decoration: TextDecoration.underline, decorationColor: c.textFaint)),
+                    ),
+                  ),
+              ]),
             ]),
           ),
           Text(hm(time), style: NzText.number(22).copyWith(color: started ? c.text : c.textMuted)),

@@ -1,3 +1,4 @@
+import '../../features/tutorial/tutorial_target.dart';
 import '../../ui/kit/kit.dart';
 import 'project_editor.dart';
 import 'project_widgets.dart';
@@ -25,8 +26,8 @@ class _ProjectsMobileViewState extends State<ProjectsMobileView> {
         title: t('nav.projects'),
         subtitle: t('projects.subtitleMobile', {'n': inProgress}),
         actions: [
-          NzIconButton(icon: Icons.mic_none_rounded, onTap: () => showVoiceCapture(context)),
-          NzIconButton(icon: Icons.add_rounded, color: const Color(0xFF1A1206), background: c.accent, onTap: () => showProjectEditor(context)),
+          TutorialTarget(id: 'projects.voice', circle: true, child: NzIconButton(icon: Icons.mic_none_rounded, onTap: () => showVoiceCapture(context))),
+          TutorialTarget(id: 'projects.new', circle: true, child: NzIconButton(icon: Icons.add_rounded, color: const Color(0xFF1A1206), background: c.accent, onTap: () => showProjectEditor(context))),
         ],
       ),
       SlidingTabs(tabs: [t('projects.tab.slate'), t('projects.tab.timeline')], index: _tab, expand: true, onChanged: (i) => setState(() => _tab = i)),

@@ -226,6 +226,9 @@ List<IdealBlock> planIdealDay({
     final dhEnd = prayers['dhuhr']!.e;
     final lunch = flex(_P(0, 0, 'rival.blk.lunchFamily', IdealKind.family), dhEnd, dhEnd + 150, 60, 30);
     if (lunch != null) cursor = lunch.e;
+    // up before Fajr: a nap after lunch pays the sleep back
+    final nap = flex(_P(0, 0, 'rival.blk.nap', IdealKind.rest, detailKey: 'rival.blk.napD'), cursor, prayers['asr']!.s, 60, 25);
+    if (nap != null) cursor = nap.e;
     final d2 = flex(deep(1), cursor, prayers['asr']!.s, 120, 40) ?? flex(deep(1), cursor, prayers['maghrib']!.s, 90, 40);
     if (d2 != null) cursor = d2.e;
     final asrE = prayers['asr']!.e;

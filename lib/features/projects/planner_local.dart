@@ -57,7 +57,93 @@ const _numWords = {
 };
 
 /// Main entry point: messy transcript → structured plan (source = 'local').
+/// A transcript that describes phases ("the first phase is…, the second phase…")
+/// becomes one task per phase, with its steps as subtasks, each phase after the previous one.
 VoicePlan localOrganize(String input) {
+  final phased = _phasePlan(input);
+  if (phased != null) return phased;
+  return _flatPlan(input);
+}
+
+const _ordinals = r"first|second|third|fourth|fifth|sixth|seventh|next|last|final|1st|2nd|3rd|4th|5th|6th|"
+    r"premi[eè]re?|deuxi[eè]me|seconde?|troisi[eè]me|quatri[eè]me|cinqui[eè]me|sixi[eè]me|derni[eè]re?|prochaine";
+final _phaseRe = _re("(?:(?:the|a|la|le|une|ma|my)\\s+)?(?:(?:$_ordinals)\\s+(?:phase|step|stage|part|[ée]tape|partie)|(?:phase|step|stage|[ée]tape|partie)\\s+(?:\\d+|one|two|three|four|five|un|une|deux|trois|quatre|cinq))(?![\\p{L}])");
+final _consistsRe = _re(r"\b(?:it\s+consists?\s+(?:of|in)|consists?\s+(?:of|in)|consisting\s+of|which\s+(?:is|are|includes?)|includes?|including|with\s+the\s+tasks?|the\s+tasks?\s+(?:are|is)|(?:qui|elle|il)\s+consiste\s+(?:à|a|en)|consiste\s+(?:à|a|en)|comprend|avec\s+les\s+t[âa]ches|les\s+t[âa]ches\s+sont)(?![\p{L}])\s*:?|:");
+final _stepSplit = _re(r"\s*(?:[,;]|\band then\b|\bthen\b|\bafter that\b|\band\b|\bet puis\b|\bpuis\b|\bensuite\b|\baprès\b|\bet\b)\s*");
+final _stepLead = _re(r"^(?:first(?:ly)?|then|after that|finally|lastly|d'abord|ensuite|puis|enfin|pour finir|to|de|d'|of|is|est|are|sont|will be|sera)\b\s*");
+
+VoicePlan? _phasePlan(String input) {
+  final text = input.replaceAll('\r', ' ').replaceAll('\n', ' ');
+  final marks = _phaseRe.allMatches(text).toList();
+  if (marks.length < 2) return null;
+  final intro = text.substring(0, marks.first.start).trim();
+  final head = intro.isEmpty ? null : _flatPlan(intro);
+  final tasks = <PlanTask>[];
+  for (var i = 0; i < marks.length; i++) {
+    var seg = text.substring(marks[i].end, i + 1 < marks.length ? marks[i + 1].start : text.length);
+    for (final f in _fillers) {
+      seg = seg.replaceAll(f, ' ');
+    }
+    seg = seg.replaceAll(RegExp(r'\s+'), ' ').trim();
+    seg = seg.replaceFirst(_re(r"^(?:[:,.\-–]\s*)*(?:is|will be|est|sera|c'est|it's|it is)?\s*[:,]?\s*"), '');
+    String title;
+    String body;
+    final cm = _consistsRe.firstMatch(seg);
+    if (cm != null) {
+      title = seg.substring(0, cm.start);
+      body = seg.substring(cm.end);
+    } else {
+      final cut = seg.indexOf(RegExp(r'[,.]'));
+      title = cut < 0 ? seg : seg.substring(0, cut);
+      body = cut < 0 ? '' : seg.substring(cut + 1);
+    }
+    title = _cleanStep(title.replaceFirst(_re(r"^(?:to|de|d'|of)\s+"), ''));
+    final steps = <String>[];
+    for (final raw in body.split(RegExp(r'[.!?]+(?=\s|$)')).expand((s) => s.split(_stepSplit))) {
+      final s = _cleanStep(raw);
+      if (s.length > 1 && !steps.any((x) => x.toLowerCase() == s.toLowerCase())) steps.add(s);
+    }
+    if (title.isEmpty) title = steps.isNotEmpty ? steps.removeAt(0) : 'Phase ${i + 1}';
+    tasks.add(PlanTask(
+      title: title.length > 80 ? title.substring(0, 80).trim() : title,
+      subtasks: steps,
+      estimateMin: (steps.length * 15).clamp(30, 480),
+      afterPrevious: i > 0,
+      priority: i == 0 ? 2 : 1,
+    ));
+  }
+  final end = _detectEnd(input);
+  if (end != null && end > 0) {
+    for (var i = 0; i < tasks.length; i++) {
+      tasks[i].dayOffset = (end * i / tasks.length).floor();
+    }
+  }
+  var name = head?.projectName ?? '';
+  if (name.isEmpty || name == 'Project') name = tasks.first.title;
+  return VoicePlan(
+    projectName: name,
+    summary: head?.summary ?? '',
+    kind: _detectKind(input),
+    endInDays: end,
+    cleanTranscript: input.trim(),
+    tasks: tasks,
+    milestones: [for (var i = 0; i < tasks.length; i++) PlanMilestone(title: tasks[i].title, dayOffset: tasks[i].dayOffset)],
+    source: 'local',
+  );
+}
+
+String _cleanStep(String s) {
+  var r = s.replaceAll(RegExp(r'\s+'), ' ').trim();
+  var prev = '';
+  while (prev != r) {
+    prev = r;
+    r = r.replaceFirst(_stepLead, '').replaceFirst(_leadIns, '').replaceFirst(RegExp(r'^[,;:.\-–\s]+'), '').trim();
+  }
+  r = r.replaceFirst(RegExp(r'[,;:.\s]+$'), '');
+  return _cap(r);
+}
+
+VoicePlan _flatPlan(String input) {
   var text = input.replaceAll('\r', '');
   // list markers per line
   final lines = text.split('\n').map((l) {

@@ -2,9 +2,9 @@ import '../../../ui/kit/kit.dart';
 import '../budget_logic.dart';
 import '../txn_editor.dart';
 import 'common.dart';
-import 'overview.dart' show periodLabel;
+import 'range.dart';
 
-/// Transactions tab: search + filters, month navigation, day-grouped list with swipe-to-delete.
+/// Flux tab: chosen range (day, month, year, all), search + filters, day-grouped list with swipe-to-delete.
 class TransactionsTab extends StatefulWidget {
   final bool wide;
   const TransactionsTab({super.key, required this.wide});
@@ -14,12 +14,20 @@ class TransactionsTab extends StatefulWidget {
 
 class _TransactionsTabState extends State<TransactionsTab> {
   final _search = TextEditingController();
-  int _offset = 0;
   TxnType? _type;
   String? _cat;
 
+  void _changed() => setState(() {});
+
+  @override
+  void initState() {
+    super.initState();
+    budgetRange.addListener(_changed);
+  }
+
   @override
   void dispose() {
+    budgetRange.removeListener(_changed);
     _search.dispose();
     super.dispose();
   }
@@ -31,7 +39,8 @@ class _TransactionsTabState extends State<TransactionsTab> {
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
         content: Text(t('budget.deleted')),
-        duration: const Duration(seconds: 4),
+        duration: const Duration(seconds: 3),
+        persist: false,
         action: SnackBarAction(label: t('common.undo'), onPressed: () => app.txns.save(x)),
       ));
   }
@@ -40,7 +49,7 @@ class _TransactionsTabState extends State<TransactionsTab> {
   Widget build(BuildContext context) {
     final c = NzColors.of(context);
     final app = context.app;
-    final period = shiftPeriod(app.currentBudgetPeriod, _offset, app.settings.monthStartDay);
+    final period = resolveRange(app, budgetRange.value);
     final a = period.$1, b = period.$2;
     final all = app.txns.all.where((x) {
       final d = dateOnly(x.date);
@@ -64,16 +73,7 @@ class _TransactionsTabState extends State<TransactionsTab> {
 
     final filters = Panel(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Row(children: [
-          NzIconButton(icon: Icons.chevron_left_rounded, onTap: () => setState(() => _offset--)),
-          Expanded(
-            child: Column(children: [
-              Text(_offset == 0 ? t('budget.currentPeriod') : periodLabel(context, period), style: NzText.h3.copyWith(color: c.text)),
-              Text(_offset == 0 ? periodLabel(context, period) : monthName(b.month, app.settings.lang), style: NzText.small.copyWith(color: c.textMuted)),
-            ]),
-          ),
-          NzIconButton(icon: Icons.chevron_right_rounded, onTap: _offset >= 0 ? null : () => setState(() => _offset++)),
-        ]),
+        const RangeBar(),
         const SizedBox(height: Nz.s3),
         Row(children: [
           Expanded(child: _Mini(label: t('budget.spent'), value: fmt(context, sum.expenses))),
@@ -120,12 +120,17 @@ class _TransactionsTabState extends State<TransactionsTab> {
 
     if (widget.wide) {
       return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        SizedBox(width: 340, child: filters),
+        SizedBox(width: 340, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [Padding(padding: const EdgeInsets.fromLTRB(4, 0, 4, Nz.s2), child: Text(t('budget.fluxTitle'), style: NzText.h2.copyWith(color: c.text))), filters])),
         const SizedBox(width: Nz.s4),
         Expanded(child: list),
       ]);
     }
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [filters, const SizedBox(height: Nz.s3), list]);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Padding(padding: const EdgeInsets.fromLTRB(4, 0, 4, Nz.s2), child: Text(t('budget.fluxTitle'), style: NzText.h2.copyWith(color: c.text))),
+      filters,
+      const SizedBox(height: Nz.s3),
+      list,
+    ]);
   }
 }
 

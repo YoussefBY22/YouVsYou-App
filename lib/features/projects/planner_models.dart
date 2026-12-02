@@ -8,8 +8,11 @@ class PlanTask {
   int dayOffset;
   int priority; // 0 low, 1 normal, 2 high
   String recurrence; // none | daily | weekdays | weekly
+  List<String> subtasks; // steps inside this task (a phase)
+  bool afterPrevious; // can only start once the previous task is done
 
-  PlanTask({required this.title, this.notes = '', this.estimateMin = 45, this.dayOffset = 0, this.priority = 1, this.recurrence = 'none'});
+  PlanTask({required this.title, this.notes = '', this.estimateMin = 45, this.dayOffset = 0, this.priority = 1, this.recurrence = 'none', List<String>? subtasks, this.afterPrevious = false})
+      : subtasks = subtasks ?? [];
 
   factory PlanTask.fromJson(Map<String, dynamic> j) => PlanTask(
         title: _s(j['title']),
@@ -18,9 +21,11 @@ class PlanTask {
         dayOffset: _i(j['dayOffset'], 0),
         priority: _i(j['priority'], 1).clamp(0, 2),
         recurrence: const ['none', 'daily', 'weekdays', 'weekly'].contains(j['recurrence']) ? j['recurrence'] as String : 'none',
+        subtasks: j['subtasks'] is List ? [for (final s in j['subtasks'] as List) if ('$s'.trim().isNotEmpty) '$s'.trim()] : null,
+        afterPrevious: j['afterPrevious'] == true,
       );
 
-  Map<String, dynamic> toJson() => {'title': title, 'notes': notes, 'estimateMin': estimateMin, 'dayOffset': dayOffset, 'priority': priority, 'recurrence': recurrence};
+  Map<String, dynamic> toJson() => {'title': title, 'notes': notes, 'estimateMin': estimateMin, 'dayOffset': dayOffset, 'priority': priority, 'recurrence': recurrence, 'subtasks': subtasks, 'afterPrevious': afterPrevious};
 }
 
 class PlanMilestone {

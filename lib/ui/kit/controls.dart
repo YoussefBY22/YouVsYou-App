@@ -168,10 +168,10 @@ class ChoiceRow<T> extends StatelessWidget {
             ),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               if (icon?.call(v) != null) ...[
-                Icon(icon!(v), size: 15, color: v == selected ? (color != null ? Colors.black : c.pillDoneText) : c.textMuted),
+                Icon(icon!(v), size: 15, color: v == selected ? _on(color?.call(v), c) : c.textMuted),
                 const SizedBox(width: 6),
               ],
-              Text(label(v), style: NzText.smallStrong.copyWith(color: v == selected ? (color != null ? Colors.black : c.pillDoneText) : c.text)),
+              Text(label(v), style: NzText.smallStrong.copyWith(color: v == selected ? _on(color?.call(v), c) : c.text)),
             ]),
           ),
         ),
@@ -183,6 +183,9 @@ class ChoiceRow<T> extends StatelessWidget {
     );
   }
 }
+
+/// Readable text colour on a selected chip.
+Color _on(Color? chip, NzColors c) => chip == null ? c.pillDoneText : (chip.computeLuminance() > 0.35 ? Colors.black : Colors.white);
 
 /// Text field with the app styling.
 class NzField extends StatelessWidget {
@@ -347,12 +350,62 @@ Future<T?> showNzSheet<T>(BuildContext context, {required Widget Function(BuildC
   }
   return showModalBottomSheet<T>(
     context: context,
+    useRootNavigator: true, // above the floating bottom bar
     isScrollControlled: true,
     useSafeArea: true,
     builder: (ctx) => Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(ctx).bottom),
       child: ConstrainedBox(constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(ctx).height * 0.9), child: wrap(ctx)),
     ),
+  );
+}
+
+/// Enlarged detail pop-up: closes with the X or by tapping outside it.
+Future<T?> showDetail<T>(BuildContext context, {required String title, String? subtitle, required Widget Function(BuildContext) builder, double maxWidth = 520}) {
+  return showGeneralDialog<T>(
+    context: context,
+    useRootNavigator: true,
+    barrierDismissible: true,
+    barrierLabel: 'close',
+    barrierColor: Colors.black.withValues(alpha: 0.62),
+    transitionDuration: const Duration(milliseconds: 240),
+    pageBuilder: (ctx, _, __) {
+      final c = NzColors.of(ctx);
+      return SafeArea(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: maxWidth, maxHeight: MediaQuery.sizeOf(ctx).height * 0.86),
+              child: Material(
+                color: c.panel,
+                borderRadius: BorderRadius.circular(24),
+                clipBehavior: Clip.antiAlias,
+                child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(Nz.s5, Nz.s4, Nz.s3, Nz.s2),
+                    child: Row(children: [
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text(title, style: NzText.h2.copyWith(color: c.text)),
+                          if (subtitle != null) Text(subtitle, style: NzText.small.copyWith(color: c.textMuted)),
+                        ]),
+                      ),
+                      NzIconButton(icon: Icons.close_rounded, size: 36, onTap: () => Navigator.of(ctx).pop()),
+                    ]),
+                  ),
+                  Flexible(child: SingleChildScrollView(padding: const EdgeInsets.fromLTRB(Nz.s5, Nz.s2, Nz.s5, Nz.s5), child: builder(ctx))),
+                ]),
+              ),
+            ),
+          ),
+        ),
+      );
+    },
+    transitionBuilder: (_, a, __, child) {
+      final curved = CurvedAnimation(parent: a, curve: Curves.easeOutCubic);
+      return FadeTransition(opacity: curved, child: ScaleTransition(scale: Tween(begin: 0.94, end: 1.0).animate(curved), child: child));
+    },
   );
 }
 
@@ -383,6 +436,18 @@ Future<DateTime?> pickDate(BuildContext context, {DateTime? initial}) => showDat
 
 Future<TimeOfDay?> pickTime(BuildContext context, {TimeOfDay? initial}) =>
     showTimePicker(context: context, initialTime: initial ?? TimeOfDay.now());
+
+/// Snackbar with an Undo action that still disappears on its own.
+void undoToast(BuildContext context, String msg, {required String undo, required VoidCallback onUndo}) {
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(
+      content: Text(msg),
+      duration: const Duration(seconds: 3),
+      persist: false,
+      action: SnackBarAction(label: undo, onPressed: onUndo),
+    ));
+}
 
 void toast(BuildContext context, String msg) {
   ScaffoldMessenger.of(context)

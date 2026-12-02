@@ -8,6 +8,7 @@ import '../state/app_state.dart';
 import '../ui/lock/lock_screen.dart';
 import '../ui/shell/search.dart';
 import '../ui/shell/shell.dart';
+import '../features/tutorial/tutorial_overlay.dart';
 
 /// Boots the app with a given platform implementation.
 Future<void> bootstrap(PlatformServices platform, {void Function(AppState)? attach}) async {
@@ -46,6 +47,8 @@ class NizamApp extends StatelessWidget {
             const SingleActivator(LogicalKeyboardKey.keyK, meta: true): const _SearchIntent(),
           },
           home: const _Root(),
+          // the tutorial is drawn above every route, sheet and dialog
+          builder: (context, child) => Stack(children: [child ?? const SizedBox(), const Positioned.fill(child: TutorialOverlay())]),
         );
       }),
     );

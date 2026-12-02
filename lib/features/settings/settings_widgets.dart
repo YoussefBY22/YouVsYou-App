@@ -1,6 +1,6 @@
 import '../../ui/kit/kit.dart';
 
-enum SettingsCat { profile, appearance, security, work, prayer, notifications, sync, email, ai, data, about }
+enum SettingsCat { profile, appearance, security, work, prayer, notifications, sync, email, ai, data, tutorial, about }
 
 extension SettingsCatInfo on SettingsCat {
   String get title => t('settings.cat.$name');
@@ -16,6 +16,7 @@ extension SettingsCatInfo on SettingsCat {
         SettingsCat.email => Icons.alternate_email_rounded,
         SettingsCat.ai => Icons.auto_awesome_outlined,
         SettingsCat.data => Icons.storage_rounded,
+        SettingsCat.tutorial => Icons.school_outlined,
         SettingsCat.about => Icons.info_outline_rounded,
       };
   Color get tint => switch (this) {
@@ -29,6 +30,7 @@ extension SettingsCatInfo on SettingsCat {
         SettingsCat.email => Nz.palette[8],
         SettingsCat.ai => Nz.palette[0],
         SettingsCat.data => Nz.palette[9],
+        SettingsCat.tutorial => Nz.palette[1],
         SettingsCat.about => Nz.palette[2],
       };
 }

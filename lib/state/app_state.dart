@@ -42,6 +42,8 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   late final Repo<CalEvent> events;
   late final Repo<DayLog> daylogs;
   late final Repo<IdealStandard> ideal;
+  late final Repo<MoneyAccount> accounts;
+  late final Repo<Debt> debts;
 
   AppSettings settings = AppSettings();
   LocalSecrets secrets = LocalSecrets();
@@ -75,6 +77,8 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     events = Repo(store, Col.events, fromJson: CalEvent.fromJson, toJson: (e) => e.toJson(), idOf: (e) => e.id);
     daylogs = Repo(store, Col.daylogs, fromJson: DayLog.fromJson, toJson: (e) => e.toJson(), idOf: (e) => e.id);
     ideal = Repo(store, Col.ideal, fromJson: IdealStandard.fromJson, toJson: (e) => e.toJson(), idOf: (e) => e.id);
+    accounts = Repo(store, Col.accounts, fromJson: MoneyAccount.fromJson, toJson: (e) => e.toJson(), idOf: (e) => e.id);
+    debts = Repo(store, Col.debts, fromJson: Debt.fromJson, toJson: (e) => e.toJson(), idOf: (e) => e.id);
   }
 
   // ───────────────────────── lifecycle ─────────────────────────
@@ -231,8 +235,12 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     final before = p.mark(s);
     if (m == PrayerMark.none) {
       p.marks.remove(s);
+      p.times.remove(s);
     } else {
       p.marks[s] = m;
+      final now = DateTime.now();
+      if (p.prayed(s) && _inWindow(d, s, now) && !p.times.containsKey(s)) p.times[s] = hm(now);
+      if (!p.prayed(s)) p.times.remove(s);
     }
     // qada balance: a "missed" adds a debt; making it up later reduces it
     if (m == PrayerMark.missed && before != PrayerMark.missed) settings.qadaBalance++;
@@ -250,7 +258,38 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     } else {
       p.places[s] = place;
       if (!p.prayed(s)) p.marks[s] = place == 'mosque' ? PrayerMark.jamaah : PrayerMark.onTime;
+      final now = DateTime.now();
+      if (_inWindow(d, s, now) && !p.times.containsKey(s)) p.times[s] = hm(now);
     }
+    prayers.save(p);
+  }
+
+  /// True while [now] is inside the window of prayer [s] of day [d] (so "now" is when it was prayed).
+  bool _inWindow(DateTime d, Salah s, DateTime now) {
+    if (!sameDay(d, now)) return false;
+    final times = prayerCalc.compute(d);
+    final slot = PrayerSlot.values.byName(s.name);
+    if (now.isBefore(times[slot])) return false;
+    final next = switch (s) {
+      Salah.fajr => PrayerSlot.sunrise,
+      Salah.dhuhr => PrayerSlot.asr,
+      Salah.asr => PrayerSlot.maghrib,
+      Salah.maghrib => PrayerSlot.isha,
+      Salah.isha => null,
+    };
+    return next == null || now.isBefore(times[next]);
+  }
+
+  /// Change the time a prayer was prayed ("HH:mm"), or forget it (null).
+  void setPrayerTime(DateTime d, Salah s, String? time) {
+    final p = prayerDay(d);
+    time == null ? p.times.remove(s) : p.times[s] = time;
+    prayers.save(p);
+  }
+
+  void toggleNafl(DateTime d, String key) {
+    final p = prayerDay(d);
+    p.nawafil.contains(key) ? p.nawafil.remove(key) : p.nawafil.add(key);
     prayers.save(p);
   }
 
@@ -285,11 +324,20 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     return t;
   }
 
+  /// Tasks that must be done before [t] and are not done yet.
+  List<Task> blockersOf(Task t) => [
+        for (final id in t.dependsOn)
+          if (tasks.byId(id) case final d? when !d.isDone && !d.isRecurring) d
+      ];
+
   /// Toggles completion. For recurring tasks, toggles today's (or [day]'s) occurrence.
-  void toggleTask(Task t, {DateTime? day}) {
+  /// Returns false when the task is still waiting for another one.
+  bool toggleTask(Task t, {DateTime? day}) {
     final d = day ?? today();
+    if (!t.isDoneOn(d) && blockersOf(t).isNotEmpty) return false;
     if (t.isRecurring) {
       final k = dayKey(d);
+      t.failedDays.remove(k);
       t.doneDays.contains(k) ? t.doneDays.remove(k) : t.doneDays.add(k);
     } else if (t.isDone) {
       t.status = TaskStatus.todo;
@@ -300,11 +348,26 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     }
     tasks.save(t);
     platform.haptic();
+    return true;
+  }
+
+  /// Marks (or unmarks) a task as failed.
+  void toggleFailed(Task t, {DateTime? day}) {
+    if (t.isRecurring) {
+      final k = dayKey(day ?? today());
+      t.doneDays.remove(k);
+      t.failedDays.contains(k) ? t.failedDays.remove(k) : t.failedDays.add(k);
+    } else {
+      t.status = t.isFailed ? TaskStatus.todo : TaskStatus.failed;
+      t.doneAt = t.isFailed ? DateTime.now() : null; // date it was closed
+    }
+    tasks.save(t);
+    platform.haptic();
   }
 
   void setTaskStatus(Task t, TaskStatus s) {
     t.status = s;
-    t.doneAt = s == TaskStatus.done ? DateTime.now() : null;
+    t.doneAt = s == TaskStatus.done || s == TaskStatus.failed ? DateTime.now() : null;
     tasks.save(t);
   }
 
@@ -329,8 +392,8 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
 
   // ───────────────────────── budget ─────────────────────────
 
-  Txn addTxn(TxnType type, double amount, String categoryId, {String note = '', DateTime? date, String? savingsId, String? recurringId}) {
-    final t = Txn(id: newId(), type: type, amount: amount, categoryId: categoryId, note: note, date: date ?? DateTime.now(), savingsId: savingsId, recurringId: recurringId);
+  Txn addTxn(TxnType type, double amount, String categoryId, {String note = '', DateTime? date, String? savingsId, String? recurringId, String? accountId}) {
+    final t = Txn(id: newId(), type: type, amount: amount, categoryId: categoryId, note: note, date: date ?? DateTime.now(), savingsId: savingsId, recurringId: recurringId, accountId: accountId);
     txns.save(t);
     return t;
   }
@@ -347,6 +410,28 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   (DateTime, DateTime) get currentBudgetPeriod => budgetPeriod(today(), settings.monthStartDay);
 
   TxnCategory? categoryOf(String id) => categories.byId(id);
+
+  /// Current balance of a money account.
+  double accountBalance(MoneyAccount a) {
+    var s = a.manualTotal;
+    for (final x in txns.all) {
+      if (x.accountId != a.id) continue;
+      if (x.type == TxnType.income) s += x.amount;
+      if (x.type == TxnType.expense) s -= x.amount;
+    }
+    return s;
+  }
+
+  List<MoneyAccount> get activeAccounts => accounts.all.where((x) => !x.archived).toList()..sort((a, b) => a.order.compareTo(b.order));
+
+  /// Account a new transaction goes to by default: the last one used, else the first that may be touched.
+  String? defaultAccountId() {
+    final ids = {for (final a in activeAccounts) a.id};
+    if (ids.isEmpty) return null;
+    final used = txns.all.where((x) => x.accountId != null && ids.contains(x.accountId)).toList()..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    if (used.isNotEmpty) return used.first.accountId;
+    return activeAccounts.firstWhere((a) => !a.locked, orElse: () => activeAccounts.first).id;
+  }
 
   // ───────────────────────── training ─────────────────────────
 
@@ -403,6 +488,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
         workouts: workouts.all,
         sleep: sleep.all,
         sleepTargetMin: settings.sleepTargetMin,
+        bonus: settings.bonusXp,
       );
 
   // ───────────────────────── data management ─────────────────────────

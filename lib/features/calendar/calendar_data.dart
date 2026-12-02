@@ -1,3 +1,4 @@
+import '../work/work_logic.dart';
 import '../../logic/prayer_times.dart';
 import '../../ui/kit/kit.dart';
 
@@ -64,6 +65,11 @@ List<CalItem> calItemsForDay(AppState app, DateTime day, {bool sleep = false, bo
   final st = app.settings;
   if (work && st.workEnabled && st.workDays.contains(d.weekday)) {
     out.add(CalItem(CalKind.work, t('common.work'), atTime(d, st.workStart), atTime(d, st.workEnd)));
+  }
+  if (work) {
+    for (final c in commitmentsOf(st)) {
+      if (c.days.contains(d.weekday)) out.add(CalItem(CalKind.work, c.title, atTime(d, c.start), atTime(d, c.end)));
+    }
   }
 
   if (prayers) {

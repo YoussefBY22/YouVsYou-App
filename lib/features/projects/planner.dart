@@ -13,11 +13,12 @@ const _systemPrompt = '''You turn a messy spoken transcript (English and/or Fren
 Reply with ONLY one JSON object, no markdown, no commentary, exactly this shape:
 {"project":{"name":str,"summary":str,"kind":"work|learning|fitness|faith|personal|side","endInDays":int|null},
 "cleanTranscript":str,
-"tasks":[{"title":str,"notes":str,"estimateMin":int,"dayOffset":int,"priority":0|1|2,"recurrence":"none|daily|weekdays|weekly"}],
+"tasks":[{"title":str,"notes":str,"estimateMin":int,"dayOffset":int,"priority":0|1|2,"recurrence":"none|daily|weekdays|weekly","subtasks":[str],"afterPrevious":bool}],
 "milestones":[{"title":str,"dayOffset":int}]}
 Rules: remove fillers and repetitions; keep the speaker's language for all texts; cleanTranscript is the cleaned, punctuated text; project.name is short (max 5 words);
 tasks are concrete, ordered, deduplicated, with realistic estimateMin (5-240) and dayOffset (days from today, 0 = today, spread about one task per day; recurring tasks use 0);
-priority 2 only for urgent/important items; milestones mark key checkpoints (2-4 max); endInDays is the overall duration if mentioned or inferable, else null.''';
+priority 2 only for urgent/important items; milestones mark key checkpoints (2-4 max); endInDays is the overall duration if mentioned or inferable, else null;
+when the speaker describes phases/steps/stages ("the first phase is X, it consists of A, B, C"), make ONE task per phase titled X with subtasks [A, B, C] in order, afterPrevious true for every phase but the first, and never drop the first phase.''';
 
 /// Transcript → structured plan. Tries the Supabase Edge Function, then a
 /// direct LLM call, then falls back to the offline heuristic.

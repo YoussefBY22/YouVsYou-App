@@ -1,8 +1,10 @@
+import '../../features/tutorial/tutorial_target.dart';
 import '../../logic/hijri.dart';
 import '../../ui/kit/kit.dart';
 import 'overview_logic.dart';
 import 'widgets/overview_cards.dart';
 import 'widgets/overview_common.dart';
+import '../rival/race_card.dart';
 
 class OverviewMobileView extends StatelessWidget {
   const OverviewMobileView({super.key});
@@ -19,7 +21,7 @@ class OverviewMobileView extends StatelessWidget {
     final tasks = tasksForDay(app.tasks.all, day);
     final shown = tasks.take(6).toList();
 
-    final avatar = Pressable(
+    final avatar = TutorialTarget(id: 'home.avatar', circle: true, child: Pressable(
       onTap: () => Nav.goTo(context, Section.settings),
       child: ProgressRing(
         value: xp.progress,
@@ -36,11 +38,11 @@ class OverviewMobileView extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ));
 
     final blocks = <Widget>[
       _Hero(),
-      const _StatChips(),
+      const TutorialTarget(id: 'home.chips', child: _StatChips()),
       Panel(
         title: t('common.today'),
         subtitle: t('overview.nOfN', {'a': tasks.where((x) => x.isDoneOn(day)).length, 'b': tasks.length}),
@@ -73,7 +75,7 @@ class OverviewMobileView extends StatelessWidget {
   }
 }
 
-/// Amber hero: day score ring + next prayer countdown + left to spend.
+/// Amber hero: day score ring + you vs your best version + left in budget.
 class _Hero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -87,7 +89,10 @@ class _Hero extends StatelessWidget {
       decoration: BoxDecoration(gradient: NzColors.of(context).accentGradient, borderRadius: BorderRadius.circular(Nz.r4)),
       child: Column(children: [
         Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-          Pressable(
+          TutorialTarget(
+            id: 'home.score',
+            circle: true,
+            child: Pressable(
             onTap: () => Nav.goTo(context, Section.habits),
             child: ProgressRing(
               value: score / 100,
@@ -100,16 +105,14 @@ class _Hero extends StatelessWidget {
               ]),
             ),
           ),
-          const SizedBox(width: 20),
-          Expanded(
-            child: Pressable(
-              onTap: () => Nav.goTo(context, Section.prayer),
-              child: const NextPrayerBody(onAccent: true, big: false),
-            ),
           ),
+          const SizedBox(width: 20),
+          const Expanded(child: TutorialTarget(id: 'home.race', child: RaceCard(onAccent: true))),
         ]),
         const SizedBox(height: 14),
-        Pressable(
+        TutorialTarget(
+          id: 'home.left',
+          child: Pressable(
           onTap: () => Nav.goTo(context, Section.budget),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -119,6 +122,7 @@ class _Hero extends StatelessWidget {
               AnimatedNumber(value: left, format: (v) => money(v, currency: app.settings.currency), style: NzText.number(20).copyWith(color: Colors.white)),
             ]),
           ),
+        ),
         ),
       ]),
     );
@@ -141,9 +145,9 @@ class _StatChips extends StatelessWidget {
     final items = <(IconData, String, String, Section)>[
       (Icons.check_circle_outline_rounded, '${tasks.where((x) => x.isDoneOn(day)).length}/${tasks.length}', t('nav.tasks'), Section.tasks),
       (Icons.local_fire_department_rounded, '$hd/$hu', t('nav.habits'), Section.habits),
-      (Icons.mosque_outlined, '$pd/5', t('nav.prayer'), Section.prayer),
       (Icons.fitness_center_rounded, '$wk/4', t('nav.training'), Section.training),
       (Icons.bolt_rounded, '$streak', t('overview.streak'), Section.habits),
+      (Icons.mosque_outlined, '$pd/5', t('nav.prayer'), Section.prayer),
     ];
     return SizedBox(
       height: 76,

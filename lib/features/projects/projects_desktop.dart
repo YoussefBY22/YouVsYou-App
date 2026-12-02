@@ -1,6 +1,8 @@
+import '../../features/tutorial/tutorial_target.dart';
 import '../../ui/kit/kit.dart';
 import 'project_editor.dart';
 import 'project_widgets.dart';
+import 'voice_capture.dart';
 
 class ProjectsDesktopView extends StatefulWidget {
   const ProjectsDesktopView({super.key});
@@ -32,7 +34,11 @@ class _ProjectsDesktopViewState extends State<ProjectsDesktopView> {
       PageTitle(
         title: t('nav.projects'),
         subtitle: t('projects.subtitle', {'n': inProgress, 'm': dueWeek}),
-        actions: [NzButton(label: t('projects.new'), icon: Icons.add_rounded, onTap: () => showProjectEditor(context))],
+        actions: [
+          TutorialTarget(id: 'projects.voice', child: NzButton(label: t('projects.voice.title'), icon: Icons.mic_none_rounded, kind: BtnKind.ghost, onTap: () => showVoiceCapture(context))),
+          const SizedBox(width: 8),
+          TutorialTarget(id: 'projects.new', child: NzButton(label: t('projects.new'), icon: Icons.add_rounded, onTap: () => showProjectEditor(context))),
+        ],
       ),
       const SizedBox(height: Nz.s4),
       SlidingTabs(tabs: [t('projects.tab.slate'), t('projects.tab.timeline')], index: _tab, underline: true, onChanged: (i) => setState(() => _tab = i)),

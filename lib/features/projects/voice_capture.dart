@@ -212,9 +212,10 @@ class _VoiceFormState extends State<_VoiceForm> with SingleTickerProviderStateMi
       app.projects.save(p);
       pid = p.id;
     }
+    String? prevId;
     for (final i in picked) {
       final pt = plan.tasks[i];
-      app.addTask(
+      final created = app.addTask(
         _titles[i].text.trim(),
         projectId: pid,
         due: day(pt.recurrence == 'none' ? pt.dayOffset : 0),
@@ -224,6 +225,12 @@ class _VoiceFormState extends State<_VoiceForm> with SingleTickerProviderStateMi
         notes: pt.notes,
         area: area,
       );
+      if (pt.subtasks.isNotEmpty || (pt.afterPrevious && prevId != null)) {
+        created.checklist = [for (final s in pt.subtasks) '0|$s'];
+        if (pt.afterPrevious && prevId != null) created.dependsOn = [prevId];
+        app.tasks.save(created);
+      }
+      prevId = created.id;
     }
     Navigator.of(context).pop(pid);
   }
@@ -399,6 +406,16 @@ class _VoiceFormState extends State<_VoiceForm> with SingleTickerProviderStateMi
                 minLines: 1,
                 decoration: const InputDecoration(isDense: true, border: InputBorder.none, enabledBorder: InputBorder.none, focusedBorder: InputBorder.none, filled: false, contentPadding: EdgeInsets.symmetric(vertical: 2)),
               ),
+              if (tk.afterPrevious) Text(t('projects.voice.afterPrev'), style: NzText.tiny.copyWith(color: c.accent)),
+              for (final s in tk.subtasks)
+                Padding(
+                  padding: const EdgeInsets.only(top: 3),
+                  child: Row(children: [
+                    Icon(Icons.subdirectory_arrow_right_rounded, size: 14, color: c.textFaint),
+                    const SizedBox(width: 4),
+                    Expanded(child: Text(s, style: NzText.small.copyWith(color: c.textMuted))),
+                  ]),
+                ),
               const SizedBox(height: 6),
               Wrap(spacing: 6, runSpacing: 6, children: [
                 _MiniMenu<int>(

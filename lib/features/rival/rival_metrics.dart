@@ -37,6 +37,12 @@ void ensureIdealSeeded(AppState app) {
 
 /// User-visible standards sorted by order (hidden config records excluded).
 List<IdealStandard> standardsOf(AppState app) {
+  // not seeded yet (the Rival page was never opened): read the same defaults it will save,
+  // so the race and the duel give the same numbers before and after that first visit
+  if (app.ideal.isEmpty) {
+    final s = app.settings;
+    return defaultStandards(wakeMin: parseHm(s.idealWake, 300), sleepTargetMin: s.sleepTargetMin);
+  }
   final l = app.ideal.all.where((s) => !s.metric.startsWith('config:')).toList();
   l.sort((a, b) => a.order.compareTo(b.order));
   return l;
@@ -135,7 +141,7 @@ List<FixedBlock> fixedFor(AppState app, DateTime day) {
 List<String> topTasksFor(AppState app, DateTime day) {
   final l = tasksForDay(app.tasks.all, day).where((t) => !t.isDoneOn(day) && !t.hasTime).toList();
   if (l.isEmpty) {
-    final open = app.tasks.all.where((t) => !t.isRecurring && !t.isDone).toList()..sort((a, b) => b.priority.compareTo(a.priority));
+    final open = app.tasks.all.where((t) => !t.isRecurring && !t.isClosed).toList()..sort((a, b) => b.priority.compareTo(a.priority));
     return open.take(3).map((t) => t.title).toList();
   }
   return l.take(3).map((t) => t.title).toList();

@@ -1,3 +1,4 @@
+import '../../features/tutorial/tutorial_target.dart';
 import '../../ui/kit/kit.dart';
 import 'board_column.dart';
 import 'task_editor.dart';
@@ -27,7 +28,7 @@ class _TasksDesktopViewState extends State<TasksDesktopView> {
   Widget build(BuildContext context) {
     final c = NzColors.of(context);
     final app = context.app;
-    final open = app.tasks.all.where((x) => !x.isRecurring && !x.isDone).toList();
+    final open = app.tasks.all.where((x) => !x.isRecurring && !x.isClosed).toList();
     final projCount = open.map((x) => x.projectId).toSet().length;
     final projects = app.projects.all.where((p) => !p.archived).toList();
     final pname = _filter.projectId.isEmpty ? t('tasks.allProjects') : (app.projects.byId(_filter.projectId)?.name ?? t('tasks.allProjects'));
@@ -36,10 +37,10 @@ class _TasksDesktopViewState extends State<TasksDesktopView> {
       PageTitle(
         title: t('nav.tasks'),
         subtitle: t('tasks.subtitle', {'n': open.length, 'p': projCount}),
-        actions: [NzButton(label: t('tasks.new'), icon: Icons.add_rounded, onTap: () => showTaskEditor(context))],
+        actions: [TutorialTarget(id: 'tasks.add', child: NzButton(label: t('tasks.new'), icon: Icons.add_rounded, onTap: () => showTaskEditor(context)))],
       ),
       const SizedBox(height: Nz.s4),
-      SlidingTabs(tabs: [t('tasks.tab.board'), t('tasks.tab.all'), t('tasks.tab.myday')], index: _tab, underline: true, onChanged: (i) => setState(() => _tab = i)),
+      TutorialTarget(id: 'tasks.tabs', child: SlidingTabs(tabs: [t('tasks.tab.board'), t('tasks.tab.all'), t('tasks.tab.myday')], index: _tab, underline: true, onChanged: (i) => setState(() => _tab = i))),
       const SizedBox(height: Nz.s4),
       if (_tab != 2)
         Padding(
@@ -239,7 +240,7 @@ class _MyDay extends StatelessWidget {
     final day = today();
     final all = tasksForDay(app.tasks.all, day);
     final overdue = all.where((x) => !x.isRecurring && x.isOverdue).toList();
-    final todo = all.where((x) => !(x.isRecurring == false && x.isOverdue) && !x.isDoneOn(day)).toList();
+    final todo = all.where((x) => !(x.isRecurring == false && x.isOverdue) && !x.isDoneOn(day) && !x.isFailedOn(day)).toList();
     final done = all.where((x) => x.isDoneOn(day)).toList();
     final est = [...overdue, ...todo].fold<int>(0, (s, x) => s + x.estimateMin);
     final free = freeMinutes(app);

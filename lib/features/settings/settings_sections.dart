@@ -1,3 +1,4 @@
+import '../tutorial/tutorial_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../../data/models/settings.dart';
@@ -19,6 +20,7 @@ Widget buildSection(SettingsCat cat) => switch (cat) {
       SettingsCat.email => const EmailSection(),
       SettingsCat.ai => const AiSection(),
       SettingsCat.data => const DataSection(),
+      SettingsCat.tutorial => const TutorialSection(),
       SettingsCat.about => const AboutSection(),
     };
 
@@ -181,46 +183,12 @@ class WorkSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final app = context.app;
     final s = app.settings;
-    final lang = s.lang;
     final h = s.sleepTargetMin / 60;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      SwitchRow(title: t('settings.workToggle'), subtitle: t('settings.workToggleSub'), value: s.workEnabled, onChanged: (v) => app.updateSettings((x) => x.workEnabled = v)),
-      AnimatedSize(
-        duration: Nz.med,
-        curve: Nz.ease,
-        alignment: Alignment.topCenter,
-        child: !s.workEnabled
-            ? const SizedBox(width: double.infinity)
-            : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                SettingRow(title: t('settings.workStart'), trailing: TimeChip(value: s.workStart, onChanged: (v) => app.updateSettings((x) => x.workStart = v))),
-                SettingRow(title: t('settings.workEnd'), trailing: TimeChip(value: s.workEnd, onChanged: (v) => app.updateSettings((x) => x.workEnd = v))),
-                FieldRow(
-                  label: t('settings.workDays'),
-                  child: Wrap(spacing: 6, runSpacing: 6, children: [
-                    for (var d = 1; d <= 7; d++)
-                      Pressable(
-                        onTap: () => app.updateSettings((x) {
-                          final l = [...x.workDays];
-                          l.contains(d) ? l.remove(d) : l.add(d);
-                          l.sort();
-                          x.workDays = l;
-                        }),
-                        child: AnimatedContainer(
-                          duration: Nz.fast,
-                          width: 46,
-                          padding: const EdgeInsets.symmetric(vertical: 9),
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: s.workDays.contains(d) ? NzColors.of(context).pillDone : NzColors.of(context).panelAlt,
-                            borderRadius: BorderRadius.circular(Nz.rPill),
-                            border: Border.all(color: s.workDays.contains(d) ? Colors.transparent : NzColors.of(context).border),
-                          ),
-                          child: Text(weekdayName(d, lang, short: true), style: NzText.smallStrong.copyWith(color: s.workDays.contains(d) ? NzColors.of(context).pillDoneText : NzColors.of(context).text)),
-                        ),
-                      ),
-                  ]),
-                ),
-              ]),
+      SettingRow(
+        title: t('nav.work'),
+        subtitle: s.workStatus.isEmpty ? t('work.subtitleUnset') : t('work.status.${s.workStatus}'),
+        trailing: NzButton(label: t('work.open'), small: true, kind: BtnKind.ghost, icon: Icons.work_outline_rounded, onTap: () => Nav.goTo(context, Section.work)),
       ),
       SectionLabel(t('settings.sleepGroup')),
       SettingRow(

@@ -162,7 +162,7 @@ Sous Windows, [INSTALLER.bat](INSTALLER.bat) enchaîne la configuration, la comp
 ```bash
 flutter build apk --release                       # build/app/outputs/flutter-apk/app-release.apk
 flutter build windows --release                   # build/windows/x64/runner/Release/
-flutter build web -t lib/main_preview.dart --release   # build/web/
+flutter build web -t lib/main_preview.dart --release --no-web-resources-cdn   # build/web/ (fonctionne sans Internet)
 ```
 
 <details>

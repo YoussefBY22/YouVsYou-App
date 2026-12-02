@@ -26,7 +26,9 @@ class Col {
   static const daylogs = 'daylogs';
   static const ideal = 'ideal';
   static const settings = 'settings';
-  static const all = [tasks, projects, habits, goals, txns, categories, recurring, savings, workoutTypes, workouts, records, prayers, sleep, events, daylogs, ideal, settings];
+  static const accounts = 'accounts';
+  static const debts = 'debts';
+  static const all = [tasks, projects, habits, goals, txns, categories, recurring, savings, workoutTypes, workouts, records, prayers, sleep, events, daylogs, ideal, settings, accounts, debts];
 }
 
 /// Work / life area — used for the 9-to-5 balance view.
@@ -34,7 +36,7 @@ enum Area { work, life }
 
 // ───────────────────────────── Tasks ─────────────────────────────
 
-enum TaskStatus { todo, doing, review, done }
+enum TaskStatus { todo, doing, review, done, failed }
 
 enum Recurrence { none, daily, weekdays, weekly }
 
@@ -54,7 +56,9 @@ class Task {
   List<String> doneDays; // for recurring tasks: dayKeys completed
   Area area;
   double order;
-  List<String> checklist; // "0|text" or "1|text" (done flag)
+  List<String> checklist; // subtasks: "0|text" or "1|text" (done flag)
+  List<String> failedDays; // for recurring tasks: dayKeys failed
+  List<String> dependsOn; // ids of tasks that must be done first
   final DateTime createdAt;
 
   Task({
@@ -74,8 +78,12 @@ class Task {
     this.area = Area.life,
     this.order = 0,
     List<String>? checklist,
+    List<String>? failedDays,
+    List<String>? dependsOn,
     DateTime? createdAt,
   })  : doneDays = doneDays ?? [],
+        failedDays = failedDays ?? [],
+        dependsOn = dependsOn ?? [],
         checklist = checklist ?? [],
         createdAt = createdAt ?? DateTime.now();
 
@@ -98,7 +106,12 @@ class Task {
 
   bool isDoneOn(DateTime day) => isRecurring ? doneDays.contains(dayKey(day)) : status == TaskStatus.done;
   bool get isDone => status == TaskStatus.done;
-  bool get isOverdue => !isRecurring && !isDone && due != null && dateOnly(due!).isBefore(today());
+  bool isFailedOn(DateTime day) => isRecurring ? failedDays.contains(dayKey(day)) : status == TaskStatus.failed;
+  bool get isFailed => status == TaskStatus.failed;
+
+  /// Done or failed: nothing left to do.
+  bool get isClosed => isDone || isFailed;
+  bool get isOverdue => !isRecurring && !isClosed && due != null && dateOnly(due!).isBefore(today());
 
   int get checklistDone => checklist.where((c) => c.startsWith('1|')).length;
 
@@ -119,6 +132,8 @@ class Task {
         area: jEnum(Area.values, j['area'], Area.life),
         order: jNum(j['order']),
         checklist: jStrList(j['checklist']),
+        failedDays: jStrList(j['failedDays']),
+        dependsOn: jStrList(j['dependsOn']),
         createdAt: jDate(j['createdAt']),
       );
 
@@ -139,6 +154,8 @@ class Task {
         'area': area.name,
         'order': order,
         'checklist': checklist,
+        'failedDays': failedDays,
+        'dependsOn': dependsOn,
         'createdAt': jDateOut(createdAt),
       };
 }
@@ -422,6 +439,7 @@ class Txn {
   DateTime date;
   String? savingsId; // for saving/investment contributions
   String? recurringId;
+  String? accountId; // money account it was paid from / received into
   final DateTime createdAt;
 
   Txn({
@@ -433,6 +451,7 @@ class Txn {
     required this.date,
     this.savingsId,
     this.recurringId,
+    this.accountId,
     DateTime? createdAt,
   }) : createdAt = createdAt ?? DateTime.now();
 
@@ -445,6 +464,7 @@ class Txn {
         date: jDate(j['date']) ?? DateTime.now(),
         savingsId: j['savingsId'],
         recurringId: j['recurringId'],
+        accountId: j['accountId'],
         createdAt: jDate(j['createdAt']),
       );
 
@@ -457,6 +477,7 @@ class Txn {
         'date': jDateOut(date),
         'savingsId': savingsId,
         'recurringId': recurringId,
+        'accountId': accountId,
         'createdAt': jDateOut(createdAt),
       };
 }
@@ -607,6 +628,107 @@ class SavingsGoal {
       };
 }
 
+/// Where the money actually is: bank, cash, piggy bank, "never touch"…
+/// Balance = manual moves + incomes/expenses booked on this account.
+class MoneyAccount {
+  final String id;
+  String name;
+  String icon;
+  int color;
+  bool locked; // "do not touch whatever happens"
+  List<String> moves; // "<iso date>|<amount>|<note>" (deposits > 0, withdrawals < 0, corrections)
+  bool archived;
+  double order;
+  final DateTime createdAt;
+
+  MoneyAccount({
+    required this.id,
+    required this.name,
+    this.icon = 'wallet',
+    this.color = 0,
+    this.locked = false,
+    List<String>? moves,
+    this.archived = false,
+    this.order = 0,
+    DateTime? createdAt,
+  })  : moves = moves ?? [],
+        createdAt = createdAt ?? DateTime.now();
+
+  static String move(DateTime d, double amount, String note) => '${d.toIso8601String()}|$amount|${note.replaceAll('|', '/')}';
+  static (DateTime, double, String) parseMove(String s) {
+    final p = s.split('|');
+    return (DateTime.tryParse(p[0]) ?? DateTime(2000), double.tryParse(p.length > 1 ? p[1] : '') ?? 0, p.length > 2 ? p.sublist(2).join('|') : '');
+  }
+
+  double get manualTotal => moves.fold(0.0, (s, m) => s + parseMove(m).$2);
+
+  factory MoneyAccount.fromJson(Map<String, dynamic> j) => MoneyAccount(
+        id: j['id'],
+        name: jStr(j['name']),
+        icon: jStr(j['icon'], 'wallet'),
+        color: jInt(j['color']),
+        locked: jBool(j['locked']),
+        moves: jStrList(j['moves']),
+        archived: jBool(j['archived']),
+        order: jNum(j['order']),
+        createdAt: jDate(j['createdAt']),
+      );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'icon': icon,
+        'color': color,
+        'locked': locked,
+        'moves': moves,
+        'archived': archived,
+        'order': order,
+        'createdAt': jDateOut(createdAt),
+      };
+}
+
+/// Money I owe someone, or someone owes me.
+class Debt {
+  final String id;
+  String person;
+  double amount;
+  bool iOwe;
+  String note;
+  DateTime? due;
+  List<String> payments; // "<iso date>|<amount>"
+  final DateTime createdAt;
+
+  Debt({required this.id, required this.person, required this.amount, this.iOwe = true, this.note = '', this.due, List<String>? payments, DateTime? createdAt})
+      : payments = payments ?? [],
+        createdAt = createdAt ?? DateTime.now();
+
+  double get paid => payments.fold(0.0, (s, p) => s + (double.tryParse(p.split('|').last) ?? 0));
+  double get remaining => (amount - paid) < 0.005 ? 0 : amount - paid;
+  bool get settled => remaining <= 0;
+
+  factory Debt.fromJson(Map<String, dynamic> j) => Debt(
+        id: j['id'],
+        person: jStr(j['person']),
+        amount: jNum(j['amount']),
+        iOwe: jBool(j['iOwe'], true),
+        note: jStr(j['note']),
+        due: jDate(j['due']),
+        payments: jStrList(j['payments']),
+        createdAt: jDate(j['createdAt']),
+      );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'person': person,
+        'amount': amount,
+        'iOwe': iOwe,
+        'note': note,
+        'due': jDateOut(due),
+        'payments': payments,
+        'createdAt': jDateOut(createdAt),
+      };
+}
+
 // ──────────────────────────── Training ────────────────────────────
 
 class WorkoutType {
@@ -735,6 +857,18 @@ enum Salah { fajr, dhuhr, asr, maghrib, isha }
 
 enum PrayerMark { none, onTime, late, missed, jamaah, qada }
 
+/// Voluntary prayers that can be ticked each day (key, rak'ahs).
+const nawafilKinds = <(String, int)>[
+  ('fajrSunnah', 2),
+  ('duha', 2),
+  ('dhuhrBefore', 4),
+  ('dhuhrAfter', 2),
+  ('maghribAfter', 2),
+  ('ishaAfter', 2),
+  ('witr', 1),
+  ('qiyam', 2),
+];
+
 /// One record per day. id = 'prayer-yyyy-MM-dd'.
 class PrayerDay {
   final String id;
@@ -742,11 +876,17 @@ class PrayerDay {
   Map<Salah, PrayerMark> marks;
   /// Where each prayer was performed: 'mosque' | 'home' | 'work' | 'other' | any custom label.
   Map<Salah, String> places;
+  /// When each prayer was actually prayed ("HH:mm"), recorded when it is marked.
+  Map<Salah, String> times;
+  /// Voluntary prayers done that day (keys of [nawafilKinds]).
+  Set<String> nawafil;
 
-  PrayerDay({required this.day, Map<Salah, PrayerMark>? marks, Map<Salah, String>? places})
+  PrayerDay({required this.day, Map<Salah, PrayerMark>? marks, Map<Salah, String>? places, Map<Salah, String>? times, Set<String>? nawafil})
       : id = 'prayer-$day',
         marks = marks ?? {},
-        places = places ?? {};
+        places = places ?? {},
+        times = times ?? {},
+        nawafil = nawafil ?? {};
 
   String? place(Salah s) => places[s];
   int get mosqueCount => Salah.values.where((s) => prayed(s) && (places[s] == 'mosque' || mark(s) == PrayerMark.jamaah)).length;
@@ -766,6 +906,11 @@ class PrayerDay {
           for (final s in Salah.values)
             if (j['${s.name}_at'] != null) s: j['${s.name}_at'] as String,
         },
+        times: {
+          for (final s in Salah.values)
+            if (j['${s.name}_t'] != null) s: j['${s.name}_t'] as String,
+        },
+        nawafil: jStr(j['nawafil']).split(',').where((x) => x.isNotEmpty).toSet(),
       );
 
   Map<String, dynamic> toJson() => {
@@ -773,6 +918,8 @@ class PrayerDay {
         'day': day,
         for (final e in marks.entries) e.key.name: e.value.name,
         for (final e in places.entries) '${e.key.name}_at': e.value,
+        for (final e in times.entries) '${e.key.name}_t': e.value,
+        if (nawafil.isNotEmpty) 'nawafil': nawafil.join(','),
       };
 }
 
