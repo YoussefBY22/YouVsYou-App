@@ -42,6 +42,8 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   late final Repo<CalEvent> events;
   late final Repo<DayLog> daylogs;
   late final Repo<IdealStandard> ideal;
+  late final Repo<MoneyAccount> accounts;
+  late final Repo<Debt> debts;
 
   AppSettings settings = AppSettings();
   LocalSecrets secrets = LocalSecrets();
@@ -75,6 +77,8 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     events = Repo(store, Col.events, fromJson: CalEvent.fromJson, toJson: (e) => e.toJson(), idOf: (e) => e.id);
     daylogs = Repo(store, Col.daylogs, fromJson: DayLog.fromJson, toJson: (e) => e.toJson(), idOf: (e) => e.id);
     ideal = Repo(store, Col.ideal, fromJson: IdealStandard.fromJson, toJson: (e) => e.toJson(), idOf: (e) => e.id);
+    accounts = Repo(store, Col.accounts, fromJson: MoneyAccount.fromJson, toJson: (e) => e.toJson(), idOf: (e) => e.id);
+    debts = Repo(store, Col.debts, fromJson: Debt.fromJson, toJson: (e) => e.toJson(), idOf: (e) => e.id);
   }
 
   // ───────────────────────── lifecycle ─────────────────────────
@@ -353,8 +357,8 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
 
   // ───────────────────────── budget ─────────────────────────
 
-  Txn addTxn(TxnType type, double amount, String categoryId, {String note = '', DateTime? date, String? savingsId, String? recurringId}) {
-    final t = Txn(id: newId(), type: type, amount: amount, categoryId: categoryId, note: note, date: date ?? DateTime.now(), savingsId: savingsId, recurringId: recurringId);
+  Txn addTxn(TxnType type, double amount, String categoryId, {String note = '', DateTime? date, String? savingsId, String? recurringId, String? accountId}) {
+    final t = Txn(id: newId(), type: type, amount: amount, categoryId: categoryId, note: note, date: date ?? DateTime.now(), savingsId: savingsId, recurringId: recurringId, accountId: accountId);
     txns.save(t);
     return t;
   }
@@ -371,6 +375,28 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   (DateTime, DateTime) get currentBudgetPeriod => budgetPeriod(today(), settings.monthStartDay);
 
   TxnCategory? categoryOf(String id) => categories.byId(id);
+
+  /// Current balance of a money account.
+  double accountBalance(MoneyAccount a) {
+    var s = a.manualTotal;
+    for (final x in txns.all) {
+      if (x.accountId != a.id) continue;
+      if (x.type == TxnType.income) s += x.amount;
+      if (x.type == TxnType.expense) s -= x.amount;
+    }
+    return s;
+  }
+
+  List<MoneyAccount> get activeAccounts => accounts.all.where((x) => !x.archived).toList()..sort((a, b) => a.order.compareTo(b.order));
+
+  /// Account a new transaction goes to by default: the last one used, else the first that may be touched.
+  String? defaultAccountId() {
+    final ids = {for (final a in activeAccounts) a.id};
+    if (ids.isEmpty) return null;
+    final used = txns.all.where((x) => x.accountId != null && ids.contains(x.accountId)).toList()..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    if (used.isNotEmpty) return used.first.accountId;
+    return activeAccounts.firstWhere((a) => !a.locked, orElse: () => activeAccounts.first).id;
+  }
 
   // ───────────────────────── training ─────────────────────────
 

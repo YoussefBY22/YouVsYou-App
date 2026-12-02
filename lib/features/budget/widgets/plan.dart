@@ -200,12 +200,14 @@ class _RulesPanel extends StatelessWidget {
     final c = NzColors.of(context);
     final app = context.app;
     final lang = app.settings.lang;
+    final period = app.currentBudgetPeriod;
+    double inPeriod(RecurringRule r) => r.amount * occurrencesIn(r, period.$1, period.$2);
     final rules = [...app.recurring.all]..sort((a, b) {
         if (a.type != b.type) return a.type == TxnType.income ? -1 : 1;
-        return b.monthlyAmount.compareTo(a.monthlyAmount);
+        return inPeriod(b).compareTo(inPeriod(a));
       });
-    final inc = rules.where((r) => r.active && r.type == TxnType.income).fold(0.0, (s, r) => s + r.monthlyAmount);
-    final out = rules.where((r) => r.active && r.type == TxnType.expense).fold(0.0, (s, r) => s + r.monthlyAmount);
+    final inc = rules.where((r) => r.active && r.type == TxnType.income).fold(0.0, (s, r) => s + inPeriod(r));
+    final out = rules.where((r) => r.active && r.type == TxnType.expense).fold(0.0, (s, r) => s + inPeriod(r));
     return Panel(
       title: t('budget.recurring'),
       subtitle: t('budget.recurringHint'),
@@ -233,7 +235,9 @@ class _RulesPanel extends StatelessWidget {
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(r.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: NzText.bodyStrong.copyWith(color: c.text)),
                       Text(
-                        r.period == Period.monthly ? t('budget.monthlyOnDay', {'d': r.day}) : t('budget.weeklyOn', {'d': weekdayName(r.day.clamp(1, 7), lang)}),
+                        r.period == Period.monthly
+                            ? t('budget.monthlyOnDay', {'d': r.day})
+                            : t('budget.weeklyCount', {'d': weekdayName(r.day.clamp(1, 7), lang), 'n': occurrencesIn(r, period.$1, period.$2), 'a': fmt(context, r.amount), 't': fmt(context, inPeriod(r))}),
                         style: NzText.small.copyWith(color: c.textMuted),
                       ),
                     ]),

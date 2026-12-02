@@ -21,7 +21,9 @@ class _TxnEditor extends StatefulWidget {
 
 class _TxnEditorState extends State<_TxnEditor> {
   late TxnType _type = widget.initialType;
-  late final TextEditingController _amount = TextEditingController(text: amountText(widget.txn?.amount ?? 0));
+  late final bool _negative = (widget.txn?.amount ?? 0) < 0; // a withdrawal from a savings goal
+  late final TextEditingController _amount = TextEditingController(text: amountText((widget.txn?.amount ?? 0).abs()));
+  String? _account;
   late final TextEditingController _note = TextEditingController(text: widget.txn?.note ?? '');
   late DateTime _date = dateOnly(widget.txn?.date ?? DateTime.now());
   String? _cat;
@@ -35,6 +37,7 @@ class _TxnEditorState extends State<_TxnEditor> {
     super.initState();
     _cat = widget.txn?.categoryId;
     _goal = widget.txn?.savingsId;
+    _account = widget.txn == null ? context.appRead.defaultAccountId() : widget.txn!.accountId;
   }
 
   @override
@@ -71,8 +74,10 @@ class _TxnEditorState extends State<_TxnEditor> {
   }
 
   Future<void> _save(AppState app, String catId) async {
-    final amount = parseAmount(_amount.text);
-    if (amount <= 0) return;
+    final typed = parseAmount(_amount.text);
+    if (typed <= 0) return;
+    final amount = _negative ? -typed : typed;
+    final account = _isFlow ? _account : null;
     final now = DateTime.now();
     final old = widget.txn;
     DateTime when;
@@ -91,10 +96,11 @@ class _TxnEditorState extends State<_TxnEditor> {
         ..categoryId = catId
         ..note = _note.text.trim()
         ..date = when
-        ..savingsId = goal;
+        ..savingsId = goal
+        ..accountId = account;
       app.txns.save(old);
     } else {
-      app.addTxn(_type, amount, catId, note: _note.text.trim(), date: when, savingsId: goal);
+      app.addTxn(_type, amount, catId, note: _note.text.trim(), date: when, savingsId: goal, accountId: account);
     }
     app.platform.haptic();
     Navigator.of(context).pop();
@@ -187,6 +193,15 @@ class _TxnEditorState extends State<_TxnEditor> {
           for (final g in goals)
             _CatChip(label: g.name, icon: g.icon, color: paletteColor(g.color), selected: g.id == _goal, onTap: () => setState(() => _goal = g.id)),
         ]),
+      if (_isFlow && app.activeAccounts.isNotEmpty) ...[
+        const SizedBox(height: Nz.s3),
+        Text(_type == TxnType.income ? t('budget.money.into') : t('budget.money.from'), style: NzText.smallStrong.copyWith(color: c.textMuted)),
+        const SizedBox(height: 6),
+        Wrap(spacing: 6, runSpacing: 6, children: [
+          for (final a in app.activeAccounts)
+            _CatChip(label: a.locked ? '${a.name} 🔒' : a.name, icon: a.icon, color: paletteColor(a.color), selected: a.id == _account, onTap: () => setState(() => _account = a.id == _account ? null : a.id)),
+        ]),
+      ],
       const SizedBox(height: Nz.s3),
       Row(children: [
         _DateChip(label: t('common.today'), selected: isToday, onTap: () => setState(() => _date = today0)),

@@ -14,6 +14,17 @@ Future<void> contributeTo(BuildContext context, SavingsGoal g) async {
   if (context.mounted) toast(context, t('budget.contributed', {'v': money(v, currency: app.settings.currency)}));
 }
 
+/// Takes money back out of a goal (e.g. used elsewhere). Booked as a negative contribution.
+Future<void> withdrawFrom(BuildContext context, SavingsGoal g, double saved) async {
+  final app = context.appRead;
+  final v = await askAmount(context, title: t('budget.withdrawFrom', {'name': g.name}), confirmLabel: t('budget.withdraw'));
+  if (v == null || v <= 0) return;
+  final take = v > saved ? saved : v;
+  app.addTxn(g.isInvestment ? TxnType.investment : TxnType.saving, -take, 'cat-other', savingsId: g.id, note: t('budget.withdrawal'));
+  app.platform.haptic();
+  if (context.mounted) toast(context, t('budget.withdrawn', {'v': money(take, currency: app.settings.currency)}));
+}
+
 Future<void> showGoalEditor(BuildContext context, {SavingsGoal? goal, bool investment = false}) {
   return showNzSheet<void>(
     context,

@@ -176,19 +176,22 @@ List<(RecurringRule, DateTime)> dueRecurring(List<RecurringRule> rules, DateTime
       // start from the latest occurrence ≤ now only
       DateTime? latest;
       for (final d in daysBetween(cursor, now)) {
-        if (_isOccurrence(r, d)) latest = d;
+        if (isOccurrence(r, d)) latest = d;
       }
       if (latest != null) out.add((r, latest));
       continue;
     }
     for (final d in daysBetween(cursor, now)) {
-      if (_isOccurrence(r, d)) out.add((r, d));
+      if (isOccurrence(r, d)) out.add((r, d));
     }
   }
   return out;
 }
 
-bool _isOccurrence(RecurringRule r, DateTime d) =>
+/// How many times a rule happens between [from] and [to] (both included).
+int occurrencesIn(RecurringRule r, DateTime from, DateTime to) => daysBetween(from, to).where((d) => isOccurrence(r, d)).length;
+
+bool isOccurrence(RecurringRule r, DateTime d) =>
     r.period == Period.weekly ? d.weekday == r.day : d.day == r.day.clamp(1, 28);
 
 // ──────────────────────────── Training ────────────────────────────

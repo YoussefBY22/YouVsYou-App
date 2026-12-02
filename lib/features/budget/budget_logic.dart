@@ -170,3 +170,69 @@ String amountText(double v) {
   if (v <= 0) return '';
   return v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toString();
 }
+
+// ───────────────────────────── Chosen range ─────────────────────────────
+
+/// What the budget screens show: one day, one budget month, one year or everything.
+enum RangeKind { day, month, year, all }
+
+class BudgetRange {
+  final RangeKind kind;
+  final DateTime anchor; // any day inside the range
+  const BudgetRange(this.kind, this.anchor);
+
+  DateRange resolve(int startDay, {DateTime? firstDay, DateTime? now}) {
+    final a = dateOnly(anchor);
+    final n = dateOnly(now ?? DateTime.now());
+    switch (kind) {
+      case RangeKind.day:
+        return (a, a);
+      case RangeKind.month:
+        return budgetPeriod(a, startDay);
+      case RangeKind.year:
+        return (DateTime(a.year), DateTime(a.year, 12, 31));
+      case RangeKind.all:
+        final f = firstDay == null ? n : dateOnly(firstDay);
+        return (f.isAfter(n) ? n : f, n);
+    }
+  }
+
+  BudgetRange shift(int delta, int startDay) => switch (kind) {
+        RangeKind.day => BudgetRange(kind, DateTime(anchor.year, anchor.month, anchor.day + delta)),
+        RangeKind.month => BudgetRange(kind, shiftPeriod(budgetPeriod(anchor, startDay), delta, startDay).$1),
+        RangeKind.year => BudgetRange(kind, DateTime(anchor.year + delta, 6, 1)),
+        RangeKind.all => this,
+      };
+
+  bool containsDay(DateTime d, int startDay) {
+    final r = resolve(startDay);
+    final x = dateOnly(d);
+    return !x.isBefore(r.$1) && !x.isAfter(r.$2);
+  }
+}
+
+/// Spent and earned per day (key = dayKey).
+Map<String, (double, double)> dayTotals(Iterable<Txn> txns, DateTime from, DateTime to) {
+  final a = dateOnly(from), b = dateOnly(to);
+  final out = <String, (double, double)>{};
+  for (final t in txns) {
+    final d = dateOnly(t.date);
+    if (d.isBefore(a) || d.isAfter(b)) continue;
+    final cur = out[dayKey(d)] ?? (0.0, 0.0);
+    if (t.type == TxnType.expense) out[dayKey(d)] = (cur.$1 + t.amount, cur.$2);
+    if (t.type == TxnType.income) out[dayKey(d)] = (cur.$1, cur.$2 + t.amount);
+  }
+  return out;
+}
+
+/// The 12 calendar months of [year].
+List<PeriodSummary> monthsOfYear(Iterable<Txn> txns, int year) => [
+      for (var m = 1; m <= 12; m++) summarize(txns, DateTime(year, m), DateTime(year, m + 1, 0)),
+    ];
+
+/// One summary per calendar year, from the first transaction to now.
+List<PeriodSummary> yearsOf(Iterable<Txn> txns, {DateTime? now}) {
+  final n = now ?? DateTime.now();
+  final first = txns.isEmpty ? n.year : txns.map((x) => x.date.year).reduce((a, b) => a < b ? a : b);
+  return [for (var y = first; y <= n.year; y++) summarize(txns, DateTime(y), DateTime(y, 12, 31))];
+}

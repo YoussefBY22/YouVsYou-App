@@ -360,6 +360,55 @@ Future<T?> showNzSheet<T>(BuildContext context, {required Widget Function(BuildC
   );
 }
 
+/// Enlarged detail pop-up: closes with the X or by tapping outside it.
+Future<T?> showDetail<T>(BuildContext context, {required String title, String? subtitle, required Widget Function(BuildContext) builder, double maxWidth = 520}) {
+  return showGeneralDialog<T>(
+    context: context,
+    useRootNavigator: true,
+    barrierDismissible: true,
+    barrierLabel: 'close',
+    barrierColor: Colors.black.withValues(alpha: 0.62),
+    transitionDuration: const Duration(milliseconds: 240),
+    pageBuilder: (ctx, _, __) {
+      final c = NzColors.of(ctx);
+      return SafeArea(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: maxWidth, maxHeight: MediaQuery.sizeOf(ctx).height * 0.86),
+              child: Material(
+                color: c.panel,
+                borderRadius: BorderRadius.circular(24),
+                clipBehavior: Clip.antiAlias,
+                child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(Nz.s5, Nz.s4, Nz.s3, Nz.s2),
+                    child: Row(children: [
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text(title, style: NzText.h2.copyWith(color: c.text)),
+                          if (subtitle != null) Text(subtitle, style: NzText.small.copyWith(color: c.textMuted)),
+                        ]),
+                      ),
+                      NzIconButton(icon: Icons.close_rounded, size: 36, onTap: () => Navigator.of(ctx).pop()),
+                    ]),
+                  ),
+                  Flexible(child: SingleChildScrollView(padding: const EdgeInsets.fromLTRB(Nz.s5, Nz.s2, Nz.s5, Nz.s5), child: builder(ctx))),
+                ]),
+              ),
+            ),
+          ),
+        ),
+      );
+    },
+    transitionBuilder: (_, a, __, child) {
+      final curved = CurvedAnimation(parent: a, curve: Curves.easeOutCubic);
+      return FadeTransition(opacity: curved, child: ScaleTransition(scale: Tween(begin: 0.94, end: 1.0).animate(curved), child: child));
+    },
+  );
+}
+
 /// Simple confirm dialog.
 Future<bool> confirm(BuildContext context, String title, {String? body, String ok = 'Confirm', bool danger = false}) async {
   final c = NzColors.of(context);
