@@ -27,7 +27,7 @@ class _TasksDesktopViewState extends State<TasksDesktopView> {
   Widget build(BuildContext context) {
     final c = NzColors.of(context);
     final app = context.app;
-    final open = app.tasks.all.where((x) => !x.isRecurring && !x.isDone).toList();
+    final open = app.tasks.all.where((x) => !x.isRecurring && !x.isClosed).toList();
     final projCount = open.map((x) => x.projectId).toSet().length;
     final projects = app.projects.all.where((p) => !p.archived).toList();
     final pname = _filter.projectId.isEmpty ? t('tasks.allProjects') : (app.projects.byId(_filter.projectId)?.name ?? t('tasks.allProjects'));
@@ -239,7 +239,7 @@ class _MyDay extends StatelessWidget {
     final day = today();
     final all = tasksForDay(app.tasks.all, day);
     final overdue = all.where((x) => !x.isRecurring && x.isOverdue).toList();
-    final todo = all.where((x) => !(x.isRecurring == false && x.isOverdue) && !x.isDoneOn(day)).toList();
+    final todo = all.where((x) => !(x.isRecurring == false && x.isOverdue) && !x.isDoneOn(day) && !x.isFailedOn(day)).toList();
     final done = all.where((x) => x.isDoneOn(day)).toList();
     final est = [...overdue, ...todo].fold<int>(0, (s, x) => s + x.estimateMin);
     final free = freeMinutes(app);

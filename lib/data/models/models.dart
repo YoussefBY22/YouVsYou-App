@@ -34,7 +34,7 @@ enum Area { work, life }
 
 // ───────────────────────────── Tasks ─────────────────────────────
 
-enum TaskStatus { todo, doing, review, done }
+enum TaskStatus { todo, doing, review, done, failed }
 
 enum Recurrence { none, daily, weekdays, weekly }
 
@@ -54,7 +54,9 @@ class Task {
   List<String> doneDays; // for recurring tasks: dayKeys completed
   Area area;
   double order;
-  List<String> checklist; // "0|text" or "1|text" (done flag)
+  List<String> checklist; // subtasks: "0|text" or "1|text" (done flag)
+  List<String> failedDays; // for recurring tasks: dayKeys failed
+  List<String> dependsOn; // ids of tasks that must be done first
   final DateTime createdAt;
 
   Task({
@@ -74,8 +76,12 @@ class Task {
     this.area = Area.life,
     this.order = 0,
     List<String>? checklist,
+    List<String>? failedDays,
+    List<String>? dependsOn,
     DateTime? createdAt,
   })  : doneDays = doneDays ?? [],
+        failedDays = failedDays ?? [],
+        dependsOn = dependsOn ?? [],
         checklist = checklist ?? [],
         createdAt = createdAt ?? DateTime.now();
 
@@ -98,7 +104,12 @@ class Task {
 
   bool isDoneOn(DateTime day) => isRecurring ? doneDays.contains(dayKey(day)) : status == TaskStatus.done;
   bool get isDone => status == TaskStatus.done;
-  bool get isOverdue => !isRecurring && !isDone && due != null && dateOnly(due!).isBefore(today());
+  bool isFailedOn(DateTime day) => isRecurring ? failedDays.contains(dayKey(day)) : status == TaskStatus.failed;
+  bool get isFailed => status == TaskStatus.failed;
+
+  /// Done or failed: nothing left to do.
+  bool get isClosed => isDone || isFailed;
+  bool get isOverdue => !isRecurring && !isClosed && due != null && dateOnly(due!).isBefore(today());
 
   int get checklistDone => checklist.where((c) => c.startsWith('1|')).length;
 
@@ -119,6 +130,8 @@ class Task {
         area: jEnum(Area.values, j['area'], Area.life),
         order: jNum(j['order']),
         checklist: jStrList(j['checklist']),
+        failedDays: jStrList(j['failedDays']),
+        dependsOn: jStrList(j['dependsOn']),
         createdAt: jDate(j['createdAt']),
       );
 
@@ -139,6 +152,8 @@ class Task {
         'area': area.name,
         'order': order,
         'checklist': checklist,
+        'failedDays': failedDays,
+        'dependsOn': dependsOn,
         'createdAt': jDateOut(createdAt),
       };
 }

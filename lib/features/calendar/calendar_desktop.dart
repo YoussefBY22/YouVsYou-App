@@ -86,6 +86,6 @@ class CalendarDesktopView extends StatelessWidget {
 int calItemCount(AppState app) {
   final t0 = today();
   final e = app.events.all.where((x) => x.recurrence != Recurrence.none || !x.end.isBefore(t0)).length;
-  final tk = app.tasks.all.where((x) => !x.isDone && x.due != null && !x.due!.isBefore(t0)).length;
+  final tk = app.tasks.all.where((x) => !x.isClosed && x.due != null && !x.due!.isBefore(t0)).length;
   return e + tk;
 }

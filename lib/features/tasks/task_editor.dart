@@ -37,6 +37,7 @@ class _TaskFormState extends State<_TaskForm> {
   TimeOfDay? _time;
   late int _priority;
   late TaskStatus _status;
+  late List<String> _deps;
   late Recurrence _rec;
   late Area _area;
   late int _est;
@@ -59,6 +60,7 @@ class _TaskFormState extends State<_TaskForm> {
     }
     _priority = tk?.priority ?? 1;
     _status = tk?.status ?? TaskStatus.todo;
+    _deps = [...?tk?.dependsOn];
     _rec = tk?.recurrence ?? Recurrence.none;
     _area = tk?.area ?? (widget.projectId != null ? (context.appRead.projects.byId(widget.projectId)?.area ?? Area.life) : Area.life);
     _est = tk?.estimateMin ?? 0;
@@ -131,7 +133,8 @@ class _TaskFormState extends State<_TaskForm> {
       ..priority = _priority
       ..recurrence = _rec
       ..area = _area
-      ..estimateMin = _est;
+      ..estimateMin = _est
+      ..dependsOn = _deps;
     if (_date != null) {
       tk.hasTime = _time != null;
       tk.due = DateTime(_date!.year, _date!.month, _date!.day, _time?.hour ?? 0, _time?.minute ?? 0);
@@ -141,7 +144,7 @@ class _TaskFormState extends State<_TaskForm> {
     }
     if (tk.status != _status || widget.task == null) {
       tk.status = _status;
-      tk.doneAt = _status == TaskStatus.done ? DateTime.now() : null;
+      tk.doneAt = _status == TaskStatus.done || _status == TaskStatus.failed ? DateTime.now() : null;
     }
     tk.checklist = [for (final i in _items) if (i.ctl.text.trim().isNotEmpty) '${i.done ? 1 : 0}|${i.ctl.text.trim()}'];
     app.tasks.save(tk);
@@ -153,6 +156,22 @@ class _TaskFormState extends State<_TaskForm> {
     if (!ok || !mounted) return;
     context.appRead.deleteTask(widget.task!.id);
     Navigator.of(context).pop();
+  }
+
+  /// Tasks this one can wait for: same project, not recurring, no cycle.
+  List<Task> _candidates(AppState app) {
+    final me = widget.task?.id;
+    bool leadsToMe(Task o, Set<String> seen) {
+      if (me == null || !seen.add(o.id)) return false;
+      if (o.dependsOn.contains(me)) return true;
+      return o.dependsOn.any((id) => app.tasks.byId(id) != null && leadsToMe(app.tasks.byId(id)!, seen));
+    }
+
+    final l = app.tasks.all
+        .where((o) => o.id != me && !o.isRecurring && (_deps.contains(o.id) || (!o.isClosed && (o.projectId ?? '') == _projectId && !leadsToMe(o, {}))))
+        .toList()
+      ..sort((a, b) => a.order.compareTo(b.order));
+    return l.take(12).toList();
   }
 
   @override
@@ -229,14 +248,30 @@ class _TaskFormState extends State<_TaskForm> {
           values: const [0, 1, 2],
           selected: _priority,
           label: priorityLabel,
-          color: (p) => p == 2 ? c.danger : (p == 1 ? c.pillDone : c.info),
+          color: (p) => priorityColor(c, p),
           onSelect: (p) => setState(() => _priority = p),
         ),
       ),
       FieldRow(
         label: t('tasks.statusLabel'),
-        child: ChoiceRow<TaskStatus>(values: TaskStatus.values, selected: _status, label: statusLabel, onSelect: (s) => setState(() => _status = s)),
+        child: ChoiceRow<TaskStatus>(values: TaskStatus.values, selected: _status, label: statusLabel, color: (s) => s == TaskStatus.todo ? c.pillDone : statusColor(c, s), onSelect: (s) => setState(() => _status = s)),
       ),
+      if (_candidates(app).isNotEmpty)
+        FieldRow(
+          label: t('tasks.after'),
+          hint: t('tasks.afterHint'),
+          child: Wrap(spacing: 6, runSpacing: 6, children: [
+            for (final o in _candidates(app))
+              Pressable(
+                onTap: () => setState(() => _deps.contains(o.id) ? _deps.remove(o.id) : _deps.add(o.id)),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  decoration: BoxDecoration(color: _deps.contains(o.id) ? c.pillDone : c.panelAlt, borderRadius: BorderRadius.circular(Nz.rPill), border: Border.all(color: c.border)),
+                  child: Text(o.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: NzText.smallStrong.copyWith(color: _deps.contains(o.id) ? c.pillDoneText : c.text)),
+                ),
+              ),
+          ]),
+        ),
       FieldRow(
         label: t('tasks.repeat'),
         child: ChoiceRow<Recurrence>(values: Recurrence.values, selected: _rec, label: recurrenceLabel, onSelect: (r) => setState(() => _rec = r)),
@@ -273,7 +308,7 @@ class _TaskFormState extends State<_TaskForm> {
         ]),
       ),
       FieldRow(
-        label: t('tasks.checklist'),
+        label: t('tasks.subtasksTitle'),
         child: Column(children: [
           for (var i = 0; i < _items.length; i++)
             Padding(

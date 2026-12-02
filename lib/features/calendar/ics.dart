@@ -122,7 +122,7 @@ String buildIcs({
 
   for (final t in tasks) {
     final due = t.due;
-    if (due == null || t.isDone && !t.isRecurring) continue;
+    if (due == null || t.isClosed && !t.isRecurring) continue;
     if (!t.isRecurring && (due.isAfter(horizon) || DateTime(due.year, due.month, due.day).isBefore(DateTime(now.year, now.month, now.day).subtract(const Duration(days: 30))))) continue;
     if (t.isRecurring && due.isAfter(horizon)) continue;
     lines

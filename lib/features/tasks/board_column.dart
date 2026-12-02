@@ -2,7 +2,7 @@ import '../../ui/kit/kit.dart';
 import 'task_widgets.dart';
 
 /// Board columns shown in this order.
-const boardStatuses = [TaskStatus.todo, TaskStatus.doing, TaskStatus.review, TaskStatus.done];
+const boardStatuses = [TaskStatus.todo, TaskStatus.doing, TaskStatus.review, TaskStatus.done, TaskStatus.failed];
 
 String columnTitle(TaskStatus s) => t('tasks.col.${s.name}');
 

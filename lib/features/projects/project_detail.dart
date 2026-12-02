@@ -149,7 +149,7 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> {
   Widget _hero(NzColors c, AppState app, Project p, bool wide) {
     final prog = projectProgress(p, app.tasks.all);
     final (done, total) = taskCounts(app, p);
-    final open = projectTasks(app, p, recurring: false).where((x) => !x.isDone).toList();
+    final open = projectTasks(app, p, recurring: false).where((x) => !x.isClosed).toList();
     final minLeft = open.fold<int>(0, (s, x) => s + x.estimateMin);
     final daysLeft = p.end == null ? null : dateOnly(p.end!).difference(today()).inDays;
     final late = isLate(p, prog);
@@ -203,7 +203,7 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> {
     final all = projectTasks(app, p);
     return Panel(
       title: t('nav.tasks'),
-      subtitle: t('projects.tasksSub', {'n': all.where((x) => !x.isDone).length}),
+      subtitle: t('projects.tasksSub', {'n': all.where((x) => !x.isClosed).length}),
       trailing: NzIconButton(icon: Icons.add_rounded, size: 34, onTap: () => showTaskEditor(context, projectId: p.id)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         NzField(controller: _taskCtl, hint: t('projects.addTaskHint'), icon: Icons.add_rounded, onSubmit: (v) => _addTask(p, v)),

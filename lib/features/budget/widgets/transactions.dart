@@ -31,7 +31,8 @@ class _TransactionsTabState extends State<TransactionsTab> {
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
         content: Text(t('budget.deleted')),
-        duration: const Duration(seconds: 4),
+        duration: const Duration(seconds: 3),
+        persist: false,
         action: SnackBarAction(label: t('common.undo'), onPressed: () => app.txns.save(x)),
       ));
   }

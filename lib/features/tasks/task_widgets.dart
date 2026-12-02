@@ -29,11 +29,123 @@ Color statusColor(NzColors c, TaskStatus s) => switch (s) {
       TaskStatus.doing => c.accent,
       TaskStatus.review => c.info,
       TaskStatus.done => c.success,
+      TaskStatus.failed => c.danger,
     };
 
 String priorityLabel(int p) => t('tasks.prio.${p.clamp(0, 2)}');
 
-Color priorityColor(NzColors c, int p) => p >= 2 ? c.danger : (p == 1 ? c.textMuted : c.info);
+Color priorityColor(NzColors c, int p) => p >= 2 ? c.danger : (p == 1 ? c.success : const Color(0xFFF5D547));
+
+/// Ticks a task, or explains why it cannot be ticked yet.
+void tickTask(BuildContext context, Task task, {DateTime? day}) {
+  final app = context.appRead;
+  if (!app.toggleTask(task, day: day)) {
+    toast(context, t('tasks.blockedBy', {'t': app.blockersOf(task).first.title}));
+  }
+}
+
+/// Step number of a task inside its dependency chain (1 = first).
+int chainStep(AppState app, Task task, [Set<String> seen = const {}]) {
+  if (seen.contains(task.id)) return 0;
+  var best = 0;
+  for (final id in task.dependsOn) {
+    final d = app.tasks.byId(id);
+    if (d == null) continue;
+    final s = chainStep(app, d, {...seen, task.id});
+    if (s > best) best = s;
+  }
+  return best + 1;
+}
+
+/// Numbered badge shared by all tasks of one chain (same colour), with a lock while waiting.
+class ChainBadge extends StatelessWidget {
+  final Task task;
+  const ChainBadge(this.task, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final app = context.app;
+    final linked = task.dependsOn.isNotEmpty || app.tasks.all.any((x) => x.dependsOn.contains(task.id));
+    if (!linked) return const SizedBox.shrink();
+    var root = task;
+    final seen = <String>{};
+    while (root.dependsOn.isNotEmpty && seen.add(root.id)) {
+      final d = app.tasks.byId(root.dependsOn.first);
+      if (d == null) break;
+      root = d;
+    }
+    final color = paletteColor(root.id.codeUnits.fold<int>(0, (a, b) => a + b));
+    final blocked = !task.isDone && app.blockersOf(task).isNotEmpty;
+    return Container(
+      margin: const EdgeInsets.only(left: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(color: color.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(Nz.rPill), border: Border.all(color: color)),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(blocked ? Icons.lock_rounded : Icons.link_rounded, size: 11, color: color),
+        const SizedBox(width: 3),
+        Text('${chainStep(app, task)}', style: NzText.tiny.copyWith(color: color, fontWeight: FontWeight.w700)),
+      ]),
+    );
+  }
+}
+
+/// Subtasks of a task (long press).
+Future<void> showSubtasks(BuildContext context, Task task) {
+  final input = TextEditingController();
+  return showNzSheet<void>(
+    context,
+    title: task.title,
+    builder: (ctx) => StatefulBuilder(builder: (ctx, refresh) {
+      final c = NzColors.of(ctx);
+      final app = context.appRead;
+      void save() {
+        app.tasks.save(task);
+        refresh(() {});
+      }
+
+      void add(String v) {
+        if (v.trim().isEmpty) return;
+        task.checklist = [...task.checklist, '0|${v.trim()}'];
+        input.clear();
+        save();
+      }
+
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(t('tasks.subtasks', {'a': task.checklistDone, 'b': task.checklist.length}), style: NzText.small.copyWith(color: c.textMuted)),
+        const SizedBox(height: 8),
+        for (var i = 0; i < task.checklist.length; i++)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 5),
+            child: Row(children: [
+              TaskCheck(
+                done: task.checklist[i].startsWith('1|'),
+                size: 24,
+                onTap: () {
+                  final s = task.checklist[i];
+                  task.checklist[i] = '${s.startsWith('1|') ? 0 : 1}${s.substring(1)}';
+                  save();
+                },
+              ),
+              const SizedBox(width: 10),
+              Expanded(child: Text(task.checklist[i].substring(task.checklist[i].indexOf('|') + 1), style: NzText.body.copyWith(color: c.text))),
+            ]),
+          ),
+        const SizedBox(height: 6),
+        NzField(controller: input, hint: t('tasks.addItem'), icon: Icons.add_rounded, onSubmit: add),
+        const SizedBox(height: 10),
+        NzButton(
+          label: t('tasks.edit'),
+          kind: BtnKind.ghost,
+          expand: true,
+          onTap: () {
+            Navigator.pop(ctx);
+            showTaskEditor(context, task: task);
+          },
+        ),
+      ]);
+    }),
+  );
+}
 
 String recurrenceLabel(Recurrence r) => t('tasks.rec.${r.name}');
 
@@ -106,11 +218,12 @@ class TaskCard extends StatelessWidget {
     final c = NzColors.of(context);
     final app = context.app;
     final proj = projectNameOf(app, task);
-    final accent = task.priority >= 2 ? c.danger : (task.isDone ? c.success : (task.status == TaskStatus.doing ? c.accent : c.border));
+    final accent = priorityColor(c, task.priority);
     final overdue = task.isOverdue;
     return Pressable(
       scale: 0.985,
       onTap: onTap ?? () => showTaskEditor(context, task: task),
+      onLongPress: onTap == null ? () => showSubtasks(context, task) : null,
       child: Container(
         decoration: BoxDecoration(color: c.panelAlt, borderRadius: BorderRadius.circular(Nz.r3), border: Border.all(color: c.border)),
         clipBehavior: Clip.antiAlias,
@@ -154,6 +267,7 @@ class TaskCard extends StatelessWidget {
                     ),
                     if (task.priority >= 2) ...[const SizedBox(width: 6), StatusChip(label: priorityLabel(2), color: c.danger)],
                     const Spacer(),
+                    ChainBadge(task),
                     if (task.estimateMin > 0) MetaItem(icon: Icons.hourglass_empty_rounded, text: estText(task.estimateMin)),
                   ]),
                 ]),
@@ -184,11 +298,16 @@ class TaskLine extends StatelessWidget {
     return Pressable(
       scale: 0.985,
       onTap: () => showTaskEditor(context, task: task),
+      onLongPress: () => showSubtasks(context, task),
       child: Container(
         padding: const EdgeInsets.fromLTRB(12, 10, 14, 10),
         decoration: BoxDecoration(color: c.panel, borderRadius: BorderRadius.circular(Nz.r3), border: Border.all(color: c.border)),
         child: Row(children: [
-          TaskCheck(done: done, onTap: () => app.toggleTask(task, day: day)),
+          Container(width: 3, height: 30, margin: const EdgeInsets.only(right: 9), decoration: BoxDecoration(color: priorityColor(c, task.priority), borderRadius: BorderRadius.circular(2))),
+          if (task.isFailedOn(day))
+            Pressable(onTap: () => app.toggleFailed(task, day: day), child: Icon(Icons.cancel_rounded, size: 26, color: c.danger))
+          else
+            TaskCheck(done: done, onTap: () => tickTask(context, task, day: day)),
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -213,7 +332,8 @@ class TaskLine extends StatelessWidget {
               ]),
             ]),
           ),
-          if (task.priority >= 2) StatusChip(label: priorityLabel(2), color: c.danger),
+          ChainBadge(task),
+          if (task.priority >= 2) ...[const SizedBox(width: 6), StatusChip(label: priorityLabel(2), color: c.danger)],
         ]),
       ),
     );

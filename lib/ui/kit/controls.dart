@@ -168,10 +168,10 @@ class ChoiceRow<T> extends StatelessWidget {
             ),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               if (icon?.call(v) != null) ...[
-                Icon(icon!(v), size: 15, color: v == selected ? (color != null ? Colors.black : c.pillDoneText) : c.textMuted),
+                Icon(icon!(v), size: 15, color: v == selected ? _on(color?.call(v), c) : c.textMuted),
                 const SizedBox(width: 6),
               ],
-              Text(label(v), style: NzText.smallStrong.copyWith(color: v == selected ? (color != null ? Colors.black : c.pillDoneText) : c.text)),
+              Text(label(v), style: NzText.smallStrong.copyWith(color: v == selected ? _on(color?.call(v), c) : c.text)),
             ]),
           ),
         ),
@@ -183,6 +183,9 @@ class ChoiceRow<T> extends StatelessWidget {
     );
   }
 }
+
+/// Readable text colour on a selected chip.
+Color _on(Color? chip, NzColors c) => chip == null ? c.pillDoneText : (chip.computeLuminance() > 0.35 ? Colors.black : Colors.white);
 
 /// Text field with the app styling.
 class NzField extends StatelessWidget {
@@ -347,6 +350,7 @@ Future<T?> showNzSheet<T>(BuildContext context, {required Widget Function(BuildC
   }
   return showModalBottomSheet<T>(
     context: context,
+    useRootNavigator: true, // above the floating bottom bar
     isScrollControlled: true,
     useSafeArea: true,
     builder: (ctx) => Padding(
@@ -383,6 +387,18 @@ Future<DateTime?> pickDate(BuildContext context, {DateTime? initial}) => showDat
 
 Future<TimeOfDay?> pickTime(BuildContext context, {TimeOfDay? initial}) =>
     showTimePicker(context: context, initialTime: initial ?? TimeOfDay.now());
+
+/// Snackbar with an Undo action that still disappears on its own.
+void undoToast(BuildContext context, String msg, {required String undo, required VoidCallback onUndo}) {
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(
+      content: Text(msg),
+      duration: const Duration(seconds: 3),
+      persist: false,
+      action: SnackBarAction(label: undo, onPressed: onUndo),
+    ));
+}
 
 void toast(BuildContext context, String msg) {
   ScaffoldMessenger.of(context)

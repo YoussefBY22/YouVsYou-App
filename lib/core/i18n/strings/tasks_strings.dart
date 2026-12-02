@@ -1,6 +1,14 @@
 // Strings for the tasks feature. Keys are prefixed with 'tasks.'.
 const tasksStrings = <String, Map<String, String>>{
   'en': {
+    'tasks.col.failed': 'Failed',
+    'tasks.status.failed': 'Failed',
+    'tasks.scope.failed': 'Failed',
+    'tasks.after': 'Only after',
+    'tasks.afterHint': 'Stays locked until these are done',
+    'tasks.blockedBy': 'First finish: {t}',
+    'tasks.subtasks': '{a} of {b} subtasks done',
+    'tasks.subtasksTitle': 'Subtasks',
     'tasks.subtitle': '{n} open tasks across {p} projects',
     'tasks.subtitleMobile': '{n} open',
     'tasks.new': 'New task',
@@ -67,6 +75,14 @@ const tasksStrings = <String, Map<String, String>>{
     'tasks.notesHint': 'Notes…',
   },
   'fr': {
+    'tasks.col.failed': 'Échouées',
+    'tasks.status.failed': 'Échouée',
+    'tasks.scope.failed': 'Échouées',
+    'tasks.after': 'Seulement après',
+    'tasks.afterHint': 'Reste verrouillée tant que celles-ci ne sont pas faites',
+    'tasks.blockedBy': 'Terminez d\'abord : {t}',
+    'tasks.subtasks': '{a} sous-tâches faites sur {b}',
+    'tasks.subtasksTitle': 'Sous-tâches',
     'tasks.subtitle': '{n} tâches ouvertes sur {p} projets',
     'tasks.subtitleMobile': '{n} ouvertes',
     'tasks.new': 'Nouvelle tâche',

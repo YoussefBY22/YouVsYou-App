@@ -285,11 +285,20 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     return t;
   }
 
+  /// Tasks that must be done before [t] and are not done yet.
+  List<Task> blockersOf(Task t) => [
+        for (final id in t.dependsOn)
+          if (tasks.byId(id) case final d? when !d.isDone && !d.isRecurring) d
+      ];
+
   /// Toggles completion. For recurring tasks, toggles today's (or [day]'s) occurrence.
-  void toggleTask(Task t, {DateTime? day}) {
+  /// Returns false when the task is still waiting for another one.
+  bool toggleTask(Task t, {DateTime? day}) {
     final d = day ?? today();
+    if (!t.isDoneOn(d) && blockersOf(t).isNotEmpty) return false;
     if (t.isRecurring) {
       final k = dayKey(d);
+      t.failedDays.remove(k);
       t.doneDays.contains(k) ? t.doneDays.remove(k) : t.doneDays.add(k);
     } else if (t.isDone) {
       t.status = TaskStatus.todo;
@@ -300,11 +309,26 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     }
     tasks.save(t);
     platform.haptic();
+    return true;
+  }
+
+  /// Marks (or unmarks) a task as failed.
+  void toggleFailed(Task t, {DateTime? day}) {
+    if (t.isRecurring) {
+      final k = dayKey(day ?? today());
+      t.doneDays.remove(k);
+      t.failedDays.contains(k) ? t.failedDays.remove(k) : t.failedDays.add(k);
+    } else {
+      t.status = t.isFailed ? TaskStatus.todo : TaskStatus.failed;
+      t.doneAt = t.isFailed ? DateTime.now() : null; // date it was closed
+    }
+    tasks.save(t);
+    platform.haptic();
   }
 
   void setTaskStatus(Task t, TaskStatus s) {
     t.status = s;
-    t.doneAt = s == TaskStatus.done ? DateTime.now() : null;
+    t.doneAt = s == TaskStatus.done || s == TaskStatus.failed ? DateTime.now() : null;
     tasks.save(t);
   }
 
