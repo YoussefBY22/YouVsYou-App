@@ -39,6 +39,12 @@ Statut : [ ] à faire · [x] fait et vérifié · [~] partiel (voir note)
 - [x] R1 Prière en retrait ; notifications désactivées par défaut
 - [x] R2 Suivi : à l'heure, mosquée, surérogatoires, lieu, heure ; Mawaqit facultatif
 ## Ensuite
-- [ ] X1 Tester comme utilisateur et corriger tout ce qui est trouvé en plus
-- [ ] X2 Tutoriel (voir PLAN_TUTORIEL.md), explique l'XP, récompense en XP à la fin
-- [ ] X3 Page web vierge
+- [x] X1 Tester comme utilisateur et corriger tout ce qui est trouvé en plus
+  (Fajr notée à 16:10, « 1 commitments », numéros du mois coupés, page Travail du bureau
+  au milieu de l'écran, chiffre du meilleur toi qui sautait après la visite de You vs You,
+  texte manquant dans Engagements, pas de dictée sur la page Projets du bureau)
+- [x] X2 Tutoriel (voir PLAN_TUTORIEL.md), explique l'XP, récompense en XP à la fin
+  (+20 par module, +100 pour le tour complet, une seule fois ; Compte › Tutoriel)
+- [x] X3 Page web vierge : construction avec `--no-web-resources-cdn` (plus de dépendance
+  au CDN). Le navigateur intégré de l'app Claude ne dessine rien quand son panneau est
+  masqué : ce n'est pas l'application.
